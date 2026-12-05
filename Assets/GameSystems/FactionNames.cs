@@ -1,5 +1,5 @@
 // What each faction calls the same building or unit. Code uses the IDs; the UI shows these names.
-// Grix speak Croatian, the Fairway Dominion German, the Postibule Sanctuary Swedish.
+// Grix speak Croatian, Fernmark German, the Postibule Sanctuary Swedish.
 public static class FactionNames
 {
     public static string Name(BuildingId id, CombatFaction faction)
@@ -7,11 +7,15 @@ public static class FactionNames
         switch (id)
         {
             case BuildingId.WorkerFactory:
-                return Pick(faction, grix: "Tvornica", fairway: "Roboterstube", postibule: "Robotkammare", english: "Worker Factory");
+                return Pick(faction, grix: "Tvornica", fernmark: "Roboterstube", postibule: "Robotkammare", english: "Worker Factory");
             case BuildingId.Storage:
-                return Pick(faction, grix: "Skladište", fairway: "Lager", postibule: "Förråd", english: "Storage Depot");
+                return Pick(faction, grix: "Skladište", fernmark: "Lager", postibule: "Förråd", english: "Storage Depot");
             case BuildingId.Refinery:
-                return Pick(faction, grix: "Rafinerija", fairway: "Raffinerie", postibule: "Raffinaderi", english: "Refinery");
+                return Pick(faction, grix: "Rafinerija", fernmark: "Raffinerie", postibule: "Raffinaderi", english: "Refinery");
+            case BuildingId.Generator: // the Grix don't build these
+                return Pick(faction, grix: "Generator", fernmark: "Kraftwerk", postibule: "Kraftverk", english: "Power Generator");
+            case BuildingId.Relay:
+                return Pick(faction, grix: "Relej", fernmark: "Strommast", postibule: "Relä", english: "Relay");
             default:
                 return id.ToString();
         }
@@ -22,12 +26,12 @@ public static class FactionNames
         switch (id)
         {
             // Proposed names, to be confirmed.
-            case UnitId.WorkerBot:   return Pick(faction, grix: "Rudar", fairway: "Schürfer", postibule: "Grävare", english: "Miner");
-            case UnitId.BuilderBot:  return Pick(faction, grix: "Graditelj", fairway: "Baumeister", postibule: "Byggare", english: "Builder");
-            case UnitId.DefenderBot: return Pick(faction, grix: "Čuvar", fairway: "Verteidiger", postibule: "Försvarare", english: "Defender");
-            case UnitId.AttackerBot: return Pick(faction, grix: "Napadač", fairway: "Angreifer", postibule: "Anfallare", english: "Attacker");
-            case UnitId.DefenceShip: return Pick(faction, grix: "Stražar", fairway: "Wächter", postibule: "Väktare", english: "Defence ship");
-            case UnitId.AttackShip:  return Pick(faction, grix: "Jurišnik", fairway: "Stürmer", postibule: "Stormare", english: "Attack ship");
+            case UnitId.WorkerBot:   return Pick(faction, grix: "Rudar", fernmark: "Schürfer", postibule: "Grävare", english: "Miner");
+            case UnitId.BuilderBot:  return Pick(faction, grix: "Graditelj", fernmark: "Baumeister", postibule: "Byggare", english: "Builder");
+            case UnitId.DefenderBot: return Pick(faction, grix: "Čuvar", fernmark: "Verteidiger", postibule: "Försvarare", english: "Defender");
+            case UnitId.AttackerBot: return Pick(faction, grix: "Napadač", fernmark: "Angreifer", postibule: "Anfallare", english: "Attacker");
+            case UnitId.DefenceShip: return Pick(faction, grix: "Stražar", fernmark: "Wächter", postibule: "Väktare", english: "Defence ship");
+            case UnitId.AttackShip:  return Pick(faction, grix: "Jurišnik", fernmark: "Stürmer", postibule: "Stormare", english: "Attack ship");
             default:
                 return id.ToString();
         }
@@ -40,6 +44,8 @@ public static class FactionNames
             case BuildingId.WorkerFactory: return "Bot Factory";
             case BuildingId.Storage: return "Storage Depot";
             case BuildingId.Refinery: return "Refinery";
+            case BuildingId.Generator: return "Power Generator";
+            case BuildingId.Relay: return "Relay";
             default: return id.ToString();
         }
     }
@@ -58,12 +64,12 @@ public static class FactionNames
         }
     }
 
-    private static string Pick(CombatFaction faction, string grix, string fairway, string postibule, string english)
+    private static string Pick(CombatFaction faction, string grix, string fernmark, string postibule, string english)
     {
         switch (faction)
         {
             case CombatFaction.Grix: return grix;
-            case CombatFaction.FairwayDominion: return fairway;
+            case CombatFaction.Fernmark: return fernmark;
             case CombatFaction.PostibuleSanctuary: return postibule;
             default: return english;
         }

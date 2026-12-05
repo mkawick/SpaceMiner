@@ -24,15 +24,28 @@ public class MinimapOverlay : MonoBehaviour
 
     [Header("Colours")]
     public Color gridColour = new Color(0.82f, 0.82f, 0.82f, 0.45f);
-    [Tooltip("Grid lines are 1 pixel wide; this fades them so they read lighter. 1 = full gridColour alpha")]
-    [Range(0.05f, 1f)] public float gridOpacity = 0.6f;
+    [Tooltip("How strongly the grid shows. 1 = full gridColour alpha")]
+    [Range(0.05f, 1f)] public float gridOpacity = 0.45f;
+    [Tooltip("Grid line width in pixels. Below 1 the line stays 1 pixel but gets fainter, so it reads thinner")]
+    [Range(0.25f, 2f)] public float gridLineWidth = 0.6f;
     [Tooltip("Below this hex size on screen (pixels), the grid fades out further so it doesn't turn into a solid mesh")]
-    public float gridFadeBelowPixels = 24f;
+    public float gridFadeBelowPixels = 40f;
     public Color borderColour = new Color(0.78f, 0.32f, 0.04f, 1f); // dark orange
     public Color backgroundColour = new Color(0.03f, 0.04f, 0.06f, 0.80f);
     public Color radarColour = new Color(0.10f, 0.16f, 0.22f, 0.70f);
     public Color shipColour = new Color(1f, 1f, 1f, 0.95f);
     public float borderWidth = 3f;
+
+    [Header("Resource nodes")]
+    [Tooltip("Half-size in pixels of the smallest node dot")]
+    [Range(1f, 6f)] public float nodeSize = 2f;
+    [Tooltip("Half-size in pixels of the biggest node dot (big rocks)")]
+    [Range(1f, 10f)] public float nodeMaxSize = 3.5f;
+
+    [Header("Resource filter (icons round the rim, 6 o'clock to 3 o'clock)")]
+    public bool showFilter = true;
+    [Range(6f, 20f)] public float filterIconRadius = 10f;
+    public float filterGap = 8f;
 
     private const int CircleSegments = 96;
 
@@ -49,6 +62,13 @@ public class MinimapOverlay : MonoBehaviour
     private float nextAsteroidRefresh;
 
     private GUIStyle labelStyle;
+    private GUIStyle tooltipStyle;
+
+    // -1 = all resources, otherwise the ResourceType shown alone.
+    private int resourceFilter = -1;
+    private int hoveredIcon = -1; // 0 = All, 1.. = ResourceType + 1
+    private const int ResourceCount = 7;
+    private const int IconCount = ResourceCount + 1;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AttachOnPlay()
@@ -78,14 +98,53 @@ public class MinimapOverlay : MonoBehaviour
         return true;
     }
 
+    // Map layout in GUI space (origin top-left). The map moves left to make room for the filter icons at 3 o'clock.
+    private void Layout(out Vector2 centre, out float radius)
+    {
+        radius = Screen.height * sizeOfScreenHeight * 0.5f;
+        float extra = showFilter ? borderWidth + filterGap + filterIconRadius * 2f : 0f;
+        centre = new Vector2(Screen.width - margin - extra - radius, margin + radius);
+    }
+
+    // Filter icon i (0 = All) in GUI space: anti-clockwise from 6 o'clock (straight down) to 3 o'clock (right).
+    private Vector2 IconPosition(Vector2 centre, float radius, int i)
+    {
+        float ringRadius = radius + borderWidth + filterGap + filterIconRadius;
+        float a = (Mathf.PI * 0.5f) * i / (IconCount - 1);
+        return centre + new Vector2(Mathf.Sin(a), Mathf.Cos(a)) * ringRadius;
+    }
+
     private void Update()
     {
-        // Same layout maths as OnGUI, but in Input System screen space (origin bottom-left).
-        float radius = Screen.height * sizeOfScreenHeight * 0.5f;
-        Vector2 centre = new Vector2(Screen.width - margin - radius, Screen.height - margin - radius);
+        Layout(out Vector2 centre, out float radius);
 
         Mouse mouse = Mouse.current;
-        PointerOverMap = mouse != null && Vector2.Distance(mouse.position.ReadValue(), centre) <= radius;
+        Vector2 mouseGui = Vector2.zero;
+        if (mouse != null)
+        {
+            Vector2 m = mouse.position.ReadValue();
+            mouseGui = new Vector2(m.x, Screen.height - m.y);
+        }
+
+        hoveredIcon = -1;
+        if (mouse != null && showFilter)
+        {
+            for (int i = 0; i < IconCount; i++)
+            {
+                if (Vector2.Distance(mouseGui, IconPosition(centre, radius, i)) <= filterIconRadius + 2f)
+                {
+                    hoveredIcon = i;
+                    break;
+                }
+            }
+            if (hoveredIcon >= 0 && mouse.leftButton.wasPressedThisFrame)
+            {
+                int picked = hoveredIcon - 1; // -1 = All
+                resourceFilter = (picked == resourceFilter) ? -1 : picked; // clicking the shown resource again returns to All
+            }
+        }
+
+        PointerOverMap = mouse != null && (Vector2.Distance(mouseGui, centre) <= radius || hoveredIcon >= 0);
 
         if (PointerOverMap)
         {
@@ -154,8 +213,7 @@ public class MinimapOverlay : MonoBehaviour
         EnsureMaterial();
 
         // Layout in GUI space (origin top-left).
-        float radius = Screen.height * sizeOfScreenHeight * 0.5f;
-        Vector2 centre = new Vector2(Screen.width - margin - radius, margin + radius);
+        Layout(out Vector2 centre, out float radius);
         float scale = radius / viewRadius; // pixels per world unit
 
         Vector2 shipPos = new Vector2(ship.Position.x, ship.Position.z);
@@ -182,10 +240,12 @@ public class MinimapOverlay : MonoBehaviour
         DrawDisc(centre, Mathf.Min(radarPixels, radius), radarColour);
 
         // Hex grid. Each edge is drawn once: edges 0-2 from every hex, plus the outer edges at the map rim.
-        GL.Begin(GL.LINES);
+        // Drawn as thin quads so the width can be tuned; under 1 pixel the line fades instead of shrinking.
+        GL.Begin(GL.QUADS);
         float hexPixels = cfg.hexSize * scale;
+        float lineThickness = Mathf.Max(1f, gridLineWidth);
         Color grid = gridColour;
-        grid.a *= gridOpacity * Mathf.Clamp01(hexPixels / Mathf.Max(1f, gridFadeBelowPixels));
+        grid.a *= gridOpacity * Mathf.Min(1f, gridLineWidth) * Mathf.Clamp01(hexPixels / Mathf.Max(1f, gridFadeBelowPixels));
         GL.Color(grid);
         int2 shipHex = HexGrid.WorldToHex(new float2(shipPos.x, shipPos.y), cfg.hexSize);
         int rings = Mathf.CeilToInt(viewRadius / (1.5f * cfg.hexSize)) + 1;
@@ -209,14 +269,13 @@ public class MinimapOverlay : MonoBehaviour
                     Vector2 a = ToMap(new Vector2(c0.x, c0.y));
                     Vector2 b = ToMap(new Vector2(c1.x, c1.y));
                     if (ClipToCircle(centre, radius, ref a, ref b))
-                    {
-                        GL.Vertex3(a.x, a.y, 0f);
-                        GL.Vertex3(b.x, b.y, 0f);
-                    }
+                        LineQuad(a, b, lineThickness);
                 }
             }
         }
+        GL.End();
 
+        GL.Begin(GL.LINES);
         // The map's outer barrier, in the border colour, when it's in view.
         GL.Color(borderColour);
         Vector2 worldOrigin = ToMap(Vector2.zero);
@@ -258,8 +317,10 @@ public class MinimapOverlay : MonoBehaviour
         {
             if ((asteroidPositions[i] - shipPos).sqrMagnitude > visibleSqr)
                 continue;
+            if (resourceFilter >= 0 && (int)asteroidTypes[i] != resourceFilter)
+                continue;
             Vector2 p = ToMap(asteroidPositions[i]);
-            float h = Mathf.Max(1.5f, asteroidRadii[i] * scale);
+            float h = Mathf.Clamp(asteroidRadii[i] * scale, nodeSize, Mathf.Max(nodeSize, nodeMaxSize));
             GL.Color(ResourceInfo.Colour(asteroidTypes[i]));
             GL.Vertex3(p.x - h, p.y - h, 0f);
             GL.Vertex3(p.x + h, p.y - h, 0f);
@@ -291,6 +352,9 @@ public class MinimapOverlay : MonoBehaviour
         GL.Vertex3(tip.x - side.x, tip.y - side.y, 0f);
         GL.End();
 
+        if (showFilter)
+            DrawFilterIcons(centre, radius);
+
         GL.PopMatrix();
 
         if (labelStyle == null)
@@ -299,8 +363,89 @@ public class MinimapOverlay : MonoBehaviour
         Vector2 nLabel = tip + north * 20f;
         GUI.Label(new Rect(nLabel.x - 10f, nLabel.y - 10f, 20f, 20f), "N", labelStyle);
         labelStyle.normal.textColor = new Color(0.85f, 0.85f, 0.85f, 0.9f);
-        GUI.Label(new Rect(centre.x - radius, centre.y + radius + borderWidth + 2f, radius * 2f, 18f),
+        float labelY = centre.y + radius + borderWidth + 2f;
+        if (showFilter)
+            labelY = IconPosition(centre, radius, 0).y + filterIconRadius + 4f; // below the All icon at 6 o'clock
+        GUI.Label(new Rect(centre.x - radius, labelY, radius * 2f, 18f),
                   $"Radar {radarRange:N0}   View {viewRadius:N0}   Hex ({shipHex.x}, {shipHex.y})", labelStyle);
+
+        // Hover text for the filter icons.
+        if (showFilter && hoveredIcon >= 0)
+        {
+            if (tooltipStyle == null)
+            {
+                tooltipStyle = new GUIStyle(GUI.skin.box) { fontSize = 12, alignment = TextAnchor.MiddleCenter };
+                tooltipStyle.normal.textColor = new Color(0.92f, 0.92f, 0.92f, 1f);
+            }
+            string resourceTip = hoveredIcon == 0 ? "All resources" : ResourceInfo.Name((ResourceType)(hoveredIcon - 1));
+            Vector2 size = tooltipStyle.CalcSize(new GUIContent(resourceTip));
+            size.x += 8f;
+            Vector2 mp = Event.current.mousePosition;
+            float x = Mathf.Min(mp.x - size.x - 6f, Screen.width - size.x - 2f); // left of the cursor, it sits near the screen edge
+            GUI.Box(new Rect(Mathf.Max(2f, x), mp.y - size.y - 4f, size.x, size.y), resourceTip, tooltipStyle);
+        }
+    }
+
+    // Round filter icons: All (a pie of every resource colour), then one disc per resource in its minimap colour.
+    private void DrawFilterIcons(Vector2 centre, float radius)
+    {
+        for (int i = 0; i < IconCount; i++)
+        {
+            Vector2 p = IconPosition(centre, radius, i);
+            bool selected = (i == 0 && resourceFilter < 0) || (i > 0 && resourceFilter == i - 1);
+            bool hovered = i == hoveredIcon;
+            float r = filterIconRadius;
+
+            DrawDisc(p, r, backgroundColour);
+            float inner = r - 3f;
+            float alpha = selected ? 1f : (hovered ? 0.8f : 0.4f);
+            if (i == 0)
+            {
+                for (int k = 0; k < ResourceCount; k++)
+                {
+                    Color c = ResourceInfo.Colour((ResourceType)k);
+                    c.a = alpha;
+                    DrawPieSlice(p, inner, k * 360f / ResourceCount, (k + 1) * 360f / ResourceCount, c);
+                }
+            }
+            else
+            {
+                Color c = ResourceInfo.Colour((ResourceType)(i - 1));
+                c.a = alpha;
+                DrawDisc(p, inner, c);
+            }
+            Color ring = selected ? borderColour : new Color(borderColour.r, borderColour.g, borderColour.b, hovered ? 0.7f : 0.3f);
+            DrawRing(p, r, r + (selected ? 2.5f : 1.5f), ring);
+        }
+    }
+
+    private static void DrawPieSlice(Vector2 centre, float r, float fromDegrees, float toDegrees, Color colour)
+    {
+        GL.Begin(GL.TRIANGLES);
+        GL.Color(colour);
+        int steps = Mathf.Max(2, Mathf.CeilToInt((toDegrees - fromDegrees) / 6f));
+        for (int s = 0; s < steps; s++)
+        {
+            float a0 = Mathf.Deg2Rad * (fromDegrees + (toDegrees - fromDegrees) * s / steps - 90f);
+            float a1 = Mathf.Deg2Rad * (fromDegrees + (toDegrees - fromDegrees) * (s + 1) / steps - 90f);
+            GL.Vertex3(centre.x, centre.y, 0f);
+            GL.Vertex3(centre.x + Mathf.Cos(a0) * r, centre.y + Mathf.Sin(a0) * r, 0f);
+            GL.Vertex3(centre.x + Mathf.Cos(a1) * r, centre.y + Mathf.Sin(a1) * r, 0f);
+        }
+        GL.End();
+    }
+
+    // A line segment as a quad of the given pixel thickness (call inside GL.Begin(GL.QUADS)).
+    private static void LineQuad(Vector2 a, Vector2 b, float thickness)
+    {
+        Vector2 d = b - a;
+        if (d.sqrMagnitude < 1e-6f)
+            return;
+        Vector2 n = new Vector2(-d.y, d.x).normalized * (thickness * 0.5f);
+        GL.Vertex3(a.x + n.x, a.y + n.y, 0f);
+        GL.Vertex3(b.x + n.x, b.y + n.y, 0f);
+        GL.Vertex3(b.x - n.x, b.y - n.y, 0f);
+        GL.Vertex3(a.x - n.x, a.y - n.y, 0f);
     }
 
     private static Vector2 Polar(int i, float r)

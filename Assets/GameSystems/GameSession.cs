@@ -13,13 +13,19 @@ public class GameSession : MonoBehaviour
 {
     public enum Stage { Boot, Login, Connect, LoadWorld, Join, Playing, Failed }
 
-    [Tooltip("Which entry in the Game Library's Ship Types list the player starts in")]
+    [Tooltip("Which entry in the Game Library's Ship Types list the player starts in (used when Ship From Faction is off, or the faction has no ship yet)")]
     public int startingShipType = 0;
+    [Tooltip("Pick the starting ship from the field's Player Faction, using the three entries below")]
+    public bool shipFromFaction = true;
+    [Tooltip("Ship Types entry for each faction. -1 = use Starting Ship Type")]
+    public int grixShipType = 1;
+    public int postibuleShipType = 2;
+    public int fernmarkShipType = 3;
     [Tooltip("Seconds to wait for the player's ship before giving up with an error")]
     public float joinTimeout = 10f;
     [Tooltip("The player's colour (later chosen on the join screen). Tints the TeamColour parts of units and buildings, and the home hex on the grid")]
     public Color playerColour = Color.white;
-    [Tooltip("Empty = Assets/Models/Grix/Materials/TeamColour.mat. Tinted for the session, restored when play stops. Single-player shortcut: every TeamColour part gets this colour")]
+    [Tooltip("Empty = Assets/Models/Materials/TeamColour.mat (shared by every faction). Tinted for the session, restored when play stops. Single-player shortcut: every TeamColour part gets this colour")]
     public Material teamColourMaterial;
 
     public static Color PlayerColour => Instance != null ? Instance.playerColour : Color.white;
@@ -61,6 +67,8 @@ public class GameSession : MonoBehaviour
     {
 #if UNITY_EDITOR
         if (teamColourMaterial == null)
+            teamColourMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/Models/Materials/TeamColour.mat");
+        if (teamColourMaterial == null) // before the faction prefab tool has moved it to the shared folder
             teamColourMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/Models/Grix/Materials/TeamColour.mat");
 #endif
         if (teamColourMaterial == null || !teamColourMaterial.HasProperty(BaseColorId))
@@ -139,8 +147,24 @@ public class GameSession : MonoBehaviour
         {
             EntityManager em = queryWorld.EntityManager;
             Entity request = em.CreateEntity();
-            em.AddComponentData(request, new JoinRequest { shipType = startingShipType });
+            em.AddComponentData(request, new JoinRequest { shipType = ChooseShipType() });
         }
+    }
+
+    // The faction's own ship when Ship From Faction is on and that faction has one, else Starting Ship Type.
+    private int ChooseShipType()
+    {
+        if (!shipFromFaction)
+            return startingShipType;
+        int type;
+        switch (GameEcs.PlayerFaction)
+        {
+            case CombatFaction.Grix: type = grixShipType; break;
+            case CombatFaction.PostibuleSanctuary: type = postibuleShipType; break;
+            case CombatFaction.Fernmark: type = fernmarkShipType; break;
+            default: type = -1; break;
+        }
+        return type >= 0 ? type : startingShipType;
     }
 
     private static bool AllSubScenesLoaded(World world)

@@ -15,7 +15,7 @@ using UnityEngine;
 public class Propulsion_Authoring : MonoBehaviour
 {
     [Header("Look")]
-    [Tooltip("Faction = blue for Postibule, red for Fairway, green for Grix, white otherwise")]
+    [Tooltip("Faction = blue for Postibule, red for Fernmark, green for Grix, white otherwise")]
     public FlameColourChoice colour = FlameColourChoice.Faction;
     [Range(1, 32)] public int engineStyle = 1;
     [Tooltip("Flame shown instead at speed. 0 = none")]

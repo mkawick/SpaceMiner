@@ -170,7 +170,7 @@ MonoBehaviour:
   hexSize: 200
   grixHome: {x: 4500, y: -6200}
   postibuleHome: {x: -7400, y: 900}
-  fairwayHome: {x: 5400, y: 5400}
+  fernmarkHome: {x: 5400, y: 5400}
   newbieZoneRadius: 1800
   starterRingRadius: 4000
   asteroidPrefabs:
@@ -216,7 +216,7 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   layerMatrix: {fileID: 11400000, guid: d2d3f1cb4bbf89f418ebcd15381dbf51, type: 2}
-  playerFaction: 1
+  playerFaction: 4
   playerStartSlot: 0
 --- !u!114 &514786757
 MonoBehaviour:
@@ -253,7 +253,7 @@ MonoBehaviour:
   workerFactoryHealth: 500
   workerFactoryPrefab: {fileID: 3589572839203520836, guid: 3b117bb265e6a8640a1c7e7b7c627902, type: 3}
   grixWorkerFactory: {fileID: 5142868828862878338, guid: 45b2cf411711e7540b5891a39370d0f3, type: 3}
-  fairwayWorkerFactory: {fileID: 7564680319383017926, guid: 37c13b67a1b31b04faf3b1dd09ea6947, type: 3}
+  fernmarkWorkerFactory: {fileID: 7564680319383017926, guid: 37c13b67a1b31b04faf3b1dd09ea6947, type: 3}
   postibuleWorkerFactory: {fileID: 7466815815044705455, guid: 3bb49d0767dbf9448aaac8f262bb1447, type: 3}
   storageCost:
     iron: 80
@@ -267,7 +267,53 @@ MonoBehaviour:
   storageRadius: 8
   storageHealth: 400
   storagePrefab: {fileID: 0}
-  grixStorage: {fileID: 0}
+  grixStorage: {fileID: 6746632182741126497, guid: 220a8acaafe9bda42a51ac123069a179, type: 3}
+  fernmarkStorage: {fileID: 2652881688574032860, guid: 3eea4b50cfc25ed47a208b5bf5de4c5c, type: 3}
+  postibuleStorage: {fileID: 8773983536925108582, guid: 52c405c7c587f264bb74cf3514c1335b, type: 3}
+  refineryCost:
+    iron: 100
+    copper: 0
+    silicate: 50
+    ice: 0
+    carbon: 30
+    gold: 0
+    fermite: 0
+  refineryBuildTime: 15
+  refineryRadius: 10
+  refineryHealth: 450
+  refineryPrefab: {fileID: 5451083237377944234, guid: 244174c33aed9664b8b160112839ea31, type: 3}
+  grixRefinery: {fileID: 4068839829431175992, guid: 2ad3f779870288d46a67f82b07ffa1b6, type: 3}
+  fernmarkRefinery: {fileID: 5451083237377944234, guid: 244174c33aed9664b8b160112839ea31, type: 3}
+  postibuleRefinery: {fileID: 8215659678039399589, guid: 055204867090fb347838941dcd855a60, type: 3}
+  generatorCost:
+    iron: 120
+    copper: 60
+    silicate: 40
+    ice: 0
+    carbon: 0
+    gold: 0
+    fermite: 0
+  generatorBuildTime: 20
+  generatorRadius: 10
+  generatorHealth: 500
+  generatorRange: 40
+  fernmarkGenerator: {fileID: 1304941314389502805, guid: f82fa96ded0544f4284027b8cd1909d1, type: 3}
+  postibuleGenerator: {fileID: 8754544077419691702, guid: 956ec4c892f5566428f9bdbc21e53dd5, type: 3}
+  relayCost:
+    iron: 30
+    copper: 20
+    silicate: 0
+    ice: 0
+    carbon: 0
+    gold: 0
+    fermite: 0
+  relayBuildTime: 8
+  relayRadius: 4
+  relayHealth: 150
+  relayRange: 40
+  fernmarkRelay: {fileID: 4119979873888983699, guid: 2c78309dded2ed44e8d96960cb96e500, type: 3}
+  postibuleRelay: {fileID: 1961115746457768912, guid: 9b0e7768941cca74fa751a935c2f406b, type: 3}
+  powerRangeMultiplier: 1
   workerBotCost:
     iron: 8
     copper: 2
@@ -279,9 +325,9 @@ MonoBehaviour:
   workerBotTrainTime: 7
   botScale: 1
   workerBotPrefab: {fileID: 1713916825385834004, guid: b292fae9ab12dbb44b770540a58f2263, type: 3}
-  grixWorkerBot: {fileID: 0}
-  fairwayWorkerBot: {fileID: 0}
-  postibuleWorkerBot: {fileID: 0}
+  grixWorkerBot: {fileID: 4735338003155131008, guid: 96fb9ae4da655e841a1cb9b40ed258aa, type: 3}
+  fernmarkWorkerBot: {fileID: 3237955558133470172, guid: 2699c76ae2e30cc48b5f08cf47db60e7, type: 3}
+  postibuleWorkerBot: {fileID: 409602234027390546, guid: 4e4f65052096b9c45acaac203304049a, type: 3}
   botSpeed: 14
   botTurnSpeedDegrees: 240
   botCargoCapacity: 10
@@ -307,7 +353,9 @@ MonoBehaviour:
   shipTypes:
   - {fileID: 4924025555383616216, guid: 61d608a22c1798c42bc36480e07a6c02, type: 3}
   - {fileID: 5017939373358323260, guid: fcd7d7065a907984a9ec5b028ef39a38, type: 3}
-  pirateRoster: {fileID: 0}
+  - {fileID: 2739843882539918824, guid: 68a31a227306e6a41a15deede42d0d49, type: 3}
+  - {fileID: 6483826899989109615, guid: 6372319a10877d64192e68bf4c22df87, type: 3}
+  pirateRoster: {fileID: 11400000, guid: 3288fa2bc80641547a9cf86bd5c0ed2a, type: 2}
   engineEffects: {fileID: 11400000, guid: 6774363d728f3e14aae9ea32f15aa24c, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

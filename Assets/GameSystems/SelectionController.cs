@@ -257,6 +257,13 @@ public class SelectionController : MonoBehaviour
                 Vector3 p = em.GetComponentData<LocalTransform>(e).Position;
                 float r = em.GetComponentData<Selectable>(e).radius;
                 GLDraw.WorldCircle(p, r + 0.8f, new Color(0.3f, 1f, 0.45f, 0.9f), 2f, r > 5f ? 48 : 24);
+                // Generators and relays: how far they send power (orange = connected, faint = cut off).
+                if (em.HasComponent<PowerNode>(e))
+                {
+                    PowerNode node = em.GetComponentData<PowerNode>(e);
+                    Color c = node.connected ? new Color(0.882f, 0.463f, 0.2f, 0.85f) : new Color(0.965f, 0.937f, 0.933f, 0.4f);
+                    GLDraw.WorldCircle(p, node.range, c, 2f, 96, dashed: true);
+                }
             }
             if (dragging)
             {

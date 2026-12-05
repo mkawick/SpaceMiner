@@ -26,8 +26,8 @@ public class BuildCatalog_Authoring : MonoBehaviour
     public GameObject workerFactoryPrefab;
     [Tooltip("Empty = Assets/Prefabs/Grix/Tvornica - Worker Factory.prefab")]
     public GameObject grixWorkerFactory;
-    [Tooltip("Empty = Assets/Prefabs/Fairway Dominion/Roboterstube - Worker Factory.prefab")]
-    public GameObject fairwayWorkerFactory;
+    [Tooltip("Empty = Assets/Prefabs/Fernmark/Roboterstube - Worker Factory.prefab")]
+    [UnityEngine.Serialization.FormerlySerializedAs("fairwayWorkerFactory")] public GameObject fernmarkWorkerFactory;
     [Tooltip("Empty = Assets/Prefabs/Postibule Sanctuary/Robotkammare - Worker Factory.prefab")]
     public GameObject postibuleWorkerFactory;
 
@@ -41,6 +41,10 @@ public class BuildCatalog_Authoring : MonoBehaviour
     public GameObject storagePrefab;
     [Tooltip("Empty = Assets/Prefabs/Grix/Skladiste - Storage Depot.prefab")]
     public GameObject grixStorage;
+    [Tooltip("Empty = Assets/Prefabs/Fernmark/Lager - Storage Depot.prefab")]
+    [UnityEngine.Serialization.FormerlySerializedAs("fairwayStorage")] public GameObject fernmarkStorage;
+    [Tooltip("Empty = Assets/Prefabs/Postibule Sanctuary/Forrad - Storage Depot.prefab")]
+    public GameObject postibuleStorage;
 
     [Header("Refinery")]
     [Tooltip("Turns ore into steel plates (iron + carbon) and hydrogen (ice). Refining itself comes next")]
@@ -52,6 +56,40 @@ public class BuildCatalog_Authoring : MonoBehaviour
     public GameObject refineryPrefab;
     [Tooltip("Empty = Assets/Prefabs/Grix/Rafinerija - Refinery.prefab")]
     public GameObject grixRefinery;
+    [Tooltip("Empty = Assets/Prefabs/Fernmark/Raffinerie - Refinery.prefab")]
+    [UnityEngine.Serialization.FormerlySerializedAs("fairwayRefinery")] public GameObject fernmarkRefinery;
+    [Tooltip("Empty = Assets/Prefabs/Postibule Sanctuary/Raffinaderi - Refinery.prefab")]
+    public GameObject postibuleRefinery;
+
+    [Header("Power Generator (Fernmark and Postibule only)")]
+    [Tooltip("Powers relays and buildings within Generator Range")]
+    public ResourceCost generatorCost = new ResourceCost { iron = 120, copper = 60, silicate = 40 };
+    public float generatorBuildTime = 20f;
+    public float generatorRadius = 10f;
+    public float generatorHealth = 500f;
+    [Tooltip("How far the generator sends power (before tech upgrades)")]
+    public float generatorRange = 40f;
+    [Tooltip("Empty = Assets/Prefabs/Fernmark/Kraftwerk - Power Generator.prefab")]
+    public GameObject fernmarkGenerator;
+    [Tooltip("Empty = Assets/Prefabs/Postibule Sanctuary/Kraftverk - Power Generator.prefab")]
+    public GameObject postibuleGenerator;
+
+    [Header("Relay (Fernmark and Postibule only)")]
+    [Tooltip("Passes power on when a generator or another connected relay is in range")]
+    public ResourceCost relayCost = new ResourceCost { iron = 30, copper = 20 };
+    public float relayBuildTime = 8f;
+    public float relayRadius = 4f;
+    public float relayHealth = 150f;
+    [Tooltip("How far a relay sends power (before tech upgrades)")]
+    public float relayRange = 40f;
+    [Tooltip("Empty = Assets/Prefabs/Fernmark/Strommast - Relay.prefab")]
+    public GameObject fernmarkRelay;
+    [Tooltip("Empty = Assets/Prefabs/Postibule Sanctuary/Rela - Relay Pylon.prefab")]
+    public GameObject postibuleRelay;
+
+    [Header("Power tech")]
+    [Tooltip("Multiplies generator and relay ranges. 1 = no upgrades; the tech tree will raise it")]
+    [Min(0.1f)] public float powerRangeMultiplier = 1f;
 
     [Header("Worker bot")]
     public ResourceCost workerBotCost = new ResourceCost { iron = 8, copper = 2 };
@@ -64,8 +102,8 @@ public class BuildCatalog_Authoring : MonoBehaviour
     [Tooltip("Empty = Assets/Prefabs/Grix/Rudar - Mining Bot.prefab")]
     public GameObject grixWorkerBot;
     [Tooltip("Empty = use the default mining bot")]
-    public GameObject fairwayWorkerBot;
-    [Tooltip("Empty = use the default mining bot")]
+    [UnityEngine.Serialization.FormerlySerializedAs("fairwayWorkerBot")] public GameObject fernmarkWorkerBot;
+    [Tooltip("Empty = Assets/Prefabs/Postibule Sanctuary/Gravare - Mining Bot.prefab")]
     public GameObject postibuleWorkerBot;
     public float botSpeed = 14f;
     public float botTurnSpeedDegrees = 240f;
@@ -101,6 +139,17 @@ class BuildCatalog_Baker : Baker<BuildCatalog_Authoring>
             refineryBuildTime = math.max(0.1f, a.refineryBuildTime),
             refineryRadius = math.max(1f, a.refineryRadius),
             refineryHealth = math.max(1f, a.refineryHealth),
+            generatorCost = a.generatorCost,
+            generatorBuildTime = math.max(0.1f, a.generatorBuildTime),
+            generatorRadius = math.max(1f, a.generatorRadius),
+            generatorHealth = math.max(1f, a.generatorHealth),
+            generatorRange = math.max(1f, a.generatorRange),
+            relayCost = a.relayCost,
+            relayBuildTime = math.max(0.1f, a.relayBuildTime),
+            relayRadius = math.max(1f, a.relayRadius),
+            relayHealth = math.max(1f, a.relayHealth),
+            relayRange = math.max(1f, a.relayRange),
+            powerRangeMultiplier = math.max(0.1f, a.powerRangeMultiplier),
             workerBotCost = a.workerBotCost,
             workerBotTrainTime = math.max(0.1f, a.workerBotTrainTime),
             botSpeed = a.botSpeed,
@@ -120,17 +169,26 @@ class BuildCatalog_Baker : Baker<BuildCatalog_Authoring>
         DynamicBuffer<FactionBuildingPrefab> buildings = AddBuffer<FactionBuildingPrefab>(entity);
         AddBuilding(buildings, BuildingId.WorkerFactory, CombatFaction.None, a.workerFactoryPrefab, "Assets/Prefabs/Worker Factory.prefab");
         AddBuilding(buildings, BuildingId.WorkerFactory, CombatFaction.Grix, a.grixWorkerFactory, "Assets/Prefabs/Grix/Tvornica - Worker Factory.prefab");
-        AddBuilding(buildings, BuildingId.WorkerFactory, CombatFaction.FairwayDominion, a.fairwayWorkerFactory, "Assets/Prefabs/Fairway Dominion/Roboterstube - Worker Factory.prefab");
+        AddBuilding(buildings, BuildingId.WorkerFactory, CombatFaction.Fernmark, a.fernmarkWorkerFactory, "Assets/Prefabs/Fernmark/Roboterstube - Worker Factory.prefab");
         AddBuilding(buildings, BuildingId.WorkerFactory, CombatFaction.PostibuleSanctuary, a.postibuleWorkerFactory, "Assets/Prefabs/Postibule Sanctuary/Robotkammare - Worker Factory.prefab");
         AddBuilding(buildings, BuildingId.Storage, CombatFaction.None, a.storagePrefab, "Assets/Prefabs/Storage Depot.prefab");
         AddBuilding(buildings, BuildingId.Storage, CombatFaction.Grix, a.grixStorage, "Assets/Prefabs/Grix/Skladiste - Storage Depot.prefab");
         AddBuilding(buildings, BuildingId.Refinery, CombatFaction.None, a.refineryPrefab, "Assets/Prefabs/Grix/Rafinerija - Refinery.prefab");
         AddBuilding(buildings, BuildingId.Refinery, CombatFaction.Grix, a.grixRefinery, "Assets/Prefabs/Grix/Rafinerija - Refinery.prefab");
+        AddBuilding(buildings, BuildingId.Storage, CombatFaction.Fernmark, a.fernmarkStorage, "Assets/Prefabs/Fernmark/Lager - Storage Depot.prefab");
+        AddBuilding(buildings, BuildingId.Refinery, CombatFaction.Fernmark, a.fernmarkRefinery, "Assets/Prefabs/Fernmark/Raffinerie - Refinery.prefab");
+        AddBuilding(buildings, BuildingId.Storage, CombatFaction.PostibuleSanctuary, a.postibuleStorage, "Assets/Prefabs/Postibule Sanctuary/Forrad - Storage Depot.prefab");
+        AddBuilding(buildings, BuildingId.Refinery, CombatFaction.PostibuleSanctuary, a.postibuleRefinery, "Assets/Prefabs/Postibule Sanctuary/Raffinaderi - Refinery.prefab");
+        // Power: no fallback (faction None), so factions without their own (the Grix) can't build them.
+        AddBuilding(buildings, BuildingId.Generator, CombatFaction.Fernmark, a.fernmarkGenerator, "Assets/Prefabs/Fernmark/Kraftwerk - Power Generator.prefab");
+        AddBuilding(buildings, BuildingId.Generator, CombatFaction.PostibuleSanctuary, a.postibuleGenerator, "Assets/Prefabs/Postibule Sanctuary/Kraftverk - Power Generator.prefab");
+        AddBuilding(buildings, BuildingId.Relay, CombatFaction.Fernmark, a.fernmarkRelay, "Assets/Prefabs/Fernmark/Strommast - Relay.prefab");
+        AddBuilding(buildings, BuildingId.Relay, CombatFaction.PostibuleSanctuary, a.postibuleRelay, "Assets/Prefabs/Postibule Sanctuary/Rela - Relay Pylon.prefab");
 
         DynamicBuffer<FactionUnitPrefab> units = AddBuffer<FactionUnitPrefab>(entity);
         AddUnit(units, UnitId.WorkerBot, CombatFaction.Grix, a.grixWorkerBot, "Assets/Prefabs/Grix/Rudar - Mining Bot.prefab");
-        AddUnit(units, UnitId.WorkerBot, CombatFaction.FairwayDominion, a.fairwayWorkerBot, null);
-        AddUnit(units, UnitId.WorkerBot, CombatFaction.PostibuleSanctuary, a.postibuleWorkerBot, null);
+        AddUnit(units, UnitId.WorkerBot, CombatFaction.Fernmark, a.fernmarkWorkerBot, "Assets/Prefabs/Fernmark/Schurfer - Mining Bot.prefab");
+        AddUnit(units, UnitId.WorkerBot, CombatFaction.PostibuleSanctuary, a.postibuleWorkerBot, "Assets/Prefabs/Postibule Sanctuary/Gravare - Mining Bot.prefab");
 
         GameObject bot = Resolve(a.workerBotPrefab, "Assets/Prefabs/Worker Bot.prefab");
         AddComponent(entity, new WorkerBotPrefab

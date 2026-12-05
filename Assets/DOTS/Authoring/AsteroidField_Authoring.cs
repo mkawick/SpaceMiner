@@ -18,7 +18,7 @@ public class AsteroidField_Authoring : MonoBehaviour
     [Header("Homeworlds (x, z)")]
     public Vector2 grixHome = new Vector2(4500f, -6200f);
     public Vector2 postibuleHome = new Vector2(-7400f, 900f);
-    public Vector2 fairwayHome = new Vector2(5400f, 5400f);
+    [UnityEngine.Serialization.FormerlySerializedAs("fairwayHome")] public Vector2 fernmarkHome = new Vector2(5400f, 5400f);
     public float newbieZoneRadius = 1800f;
     [Tooltip("Hexes between the newbie zone and this distance are player start hexes")]
     public float starterRingRadius = 4000f;
@@ -88,7 +88,7 @@ class AsteroidField_Baker : Baker<AsteroidField_Authoring>
             hexSize = math.max(10f, a.hexSize),
             grixHome = a.grixHome,
             postibuleHome = a.postibuleHome,
-            fairwayHome = a.fairwayHome,
+            fernmarkHome = a.fernmarkHome,
             newbieZoneRadius = a.newbieZoneRadius,
             starterRingRadius = a.starterRingRadius,
             starterAsteroidsPerHex = math.max(3, a.starterAsteroidsPerHex),

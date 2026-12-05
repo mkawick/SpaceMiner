@@ -26,7 +26,7 @@ public struct AsteroidFieldConfig : IComponentData
     public float hexSize;
     public float2 grixHome;
     public float2 postibuleHome;
-    public float2 fairwayHome;
+    public float2 fernmarkHome;
     public float newbieZoneRadius;
     public float starterRingRadius;
     public int starterAsteroidsPerHex;
@@ -161,8 +161,8 @@ public static class AsteroidFieldRules
         distance = math.distance(p, cfg.grixHome);
         float d = math.distance(p, cfg.postibuleHome);
         if (d < distance) { distance = d; faction = CombatFaction.PostibuleSanctuary; }
-        d = math.distance(p, cfg.fairwayHome);
-        if (d < distance) { distance = d; faction = CombatFaction.FairwayDominion; }
+        d = math.distance(p, cfg.fernmarkHome);
+        if (d < distance) { distance = d; faction = CombatFaction.Fernmark; }
     }
 
     public static HexKind Classify(in AsteroidFieldConfig cfg, int2 hex, out CombatFaction faction)

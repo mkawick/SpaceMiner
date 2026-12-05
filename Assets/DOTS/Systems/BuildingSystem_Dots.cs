@@ -53,6 +53,18 @@ public partial struct BuildingSystem_Dots : ISystem
         if (requestQuery.IsEmpty)
             return;
 
+        // A refinery needs a finished storage depot of the same faction first.
+        // A relay needs a finished power generator.
+        bool hasStorage = false, hasGenerator = false;
+        foreach (RefRO<Building> b in SystemAPI.Query<RefRO<Building>>())
+        {
+            if (b.ValueRO.faction != faction || !b.ValueRO.IsComplete)
+                continue;
+            if (b.ValueRO.id == BuildingId.Storage) hasStorage = true;
+            if (b.ValueRO.id == BuildingId.Generator) hasGenerator = true;
+        }
+        bool usesPower = PowerRules.UsesPower(faction);
+
         NativeArray<Entity> requests = requestQuery.ToEntityArray(Allocator.Temp);
         for (int i = 0; i < requests.Length; i++)
         {
@@ -64,6 +76,21 @@ public partial struct BuildingSystem_Dots : ISystem
                 UnityEngine.Debug.Log(request.id + " is switched off in Bot Config.");
                 continue;
             }
+            if (request.id == BuildingId.Refinery && !hasStorage)
+            {
+                UnityEngine.Debug.Log("A refinery needs a finished storage depot first.");
+                continue;
+            }
+            if (PowerRules.IsPowerBuilding(request.id) && !usesPower)
+            {
+                UnityEngine.Debug.Log(faction + " ships make their own power; they don't build " + request.id + ".");
+                continue;
+            }
+            if (request.id == BuildingId.Relay && !hasGenerator)
+            {
+                UnityEngine.Debug.Log("A relay needs a finished power generator first.");
+                continue;
+            }
 
             float radius = catalog.RadiusOf(request.id);
             ResourceCost cost = catalog.CostOf(request.id);
@@ -72,6 +99,13 @@ public partial struct BuildingSystem_Dots : ISystem
             if (!IsPlacementValid(ref state, position, radius, playerPosition, catalog.placementRange))
             {
                 UnityEngine.Debug.Log("Can't build there: too far from the ship or overlapping something.");
+                continue;
+            }
+
+            Entity prefab = FindPrefab(em, catalogEntity, request.id, faction);
+            if (prefab == Entity.Null)
+            {
+                UnityEngine.Debug.LogWarning("No prefab for " + request.id + "; add one to BuildCatalog_Authoring.");
                 continue;
             }
 
@@ -86,14 +120,10 @@ public partial struct BuildingSystem_Dots : ISystem
                 cost.Pay(cargo);
             }
 
-            Entity prefab = FindPrefab(em, catalogEntity, request.id, faction);
-            if (prefab == Entity.Null)
-            {
-                UnityEngine.Debug.LogWarning("No prefab for " + request.id + "; add one to BuildCatalog_Authoring.");
-                continue;
-            }
-
             Entity building = em.Instantiate(prefab);
+#if UNITY_EDITOR
+            UnityEngine.Debug.Log($"[Build] {request.id} for {faction}: prefab '{em.GetName(prefab)}' -> new building {building}");
+#endif
             LocalTransform t = em.GetComponentData<LocalTransform>(building);
             float baseScale = t.Scale;
             float buildTime = catalog.freeBuild ? 0.5f : catalog.BuildTimeOf(request.id);
@@ -119,6 +149,12 @@ public partial struct BuildingSystem_Dots : ISystem
             {
                 em.AddComponentData(building, new TrainQueue());
                 em.AddBuffer<QueuedUnit>(building);
+            }
+            if (usesPower)
+            {
+                em.AddComponentData(building, new Powered());
+                if (PowerRules.IsPowerBuilding(request.id))
+                    em.AddComponentData(building, new PowerNode { range = catalog.PowerRangeOf(request.id) });
             }
         }
     }

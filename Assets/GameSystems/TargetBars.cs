@@ -274,7 +274,7 @@ public class TargetBars : MonoBehaviour
         if (prefab == Entity.Null)
             return;
 
-        CombatFaction enemy = us == CombatFaction.Grix ? CombatFaction.FairwayDominion : CombatFaction.Grix;
+        CombatFaction enemy = us == CombatFaction.Grix ? CombatFaction.Fernmark : CombatFaction.Grix;
         float3 forward = math.normalizesafe(new float3(player.Forward().x, 0f, player.Forward().z), new float3(0f, 0f, 1f));
         float3 right = math.cross(math.up(), forward);
         for (int i = -1; i <= 1; i++)

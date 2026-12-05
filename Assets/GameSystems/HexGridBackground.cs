@@ -17,12 +17,20 @@ public class HexGridBackground : MonoBehaviour
     [Tooltip("Width of the quad that follows the camera; anything past the shader's Fade End is invisible anyway")]
     public float quadSize = 12000f;
 
+    [Header("Home hex (the player's starting hex, in their faction's colour)")]
+    public Color grixColour = new Color(0.36f, 0.76f, 0.48f);
+    public Color postibuleColour = new Color(0.36f, 0.61f, 0.92f);
+    [UnityEngine.Serialization.FormerlySerializedAs("fairwayColour")] public Color fernmarkColour = new Color(0.89f, 0.38f, 0.38f);
+    [Tooltip("How strongly the inside of the home hex is tinted. Keep it low so space shows through")]
+    [Range(0f, 0.3f)] public float homeFill = 0.03f;
+
     private GameObject quad;
     private MaterialPropertyBlock block;
     private static readonly int HexSizeId = Shader.PropertyToID("_HexSize");
     private static readonly int HomeHexId = Shader.PropertyToID("_HomeHex");
     private static readonly int HomeColorId = Shader.PropertyToID("_HomeColor");
     private static readonly int HasHomeId = Shader.PropertyToID("_HasHome");
+    private static readonly int HomeFillId = Shader.PropertyToID("_HomeFill");
     private EntityQuery fieldReadyQuery;
     private World queryWorld;
 
@@ -74,12 +82,26 @@ public class HexGridBackground : MonoBehaviour
         if (size > 0f)
             block.SetFloat(HexSizeId, size);
 
-        // The player's starting hex, drawn in their colour.
+        // The player's starting hex, drawn in their faction's colour (Grix green, Postibule blue, Fernmark red).
         bool hasHome = TryGetHomeHex(out Vector2 homeHex);
         block.SetFloat(HasHomeId, hasHome ? 1f : 0f);
         block.SetVector(HomeHexId, new Vector4(homeHex.x, homeHex.y, 0f, 0f));
-        block.SetColor(HomeColorId, GameSession.PlayerColour);
+        block.SetColor(HomeColorId, FactionColour());
+        block.SetFloat(HomeFillId, homeFill);
         renderer.SetPropertyBlock(block);
+    }
+
+    private Color FactionColour()
+    {
+        if (!Application.isPlaying)
+            return Color.white;
+        switch (GameEcs.PlayerFaction)
+        {
+            case CombatFaction.Grix: return grixColour;
+            case CombatFaction.PostibuleSanctuary: return postibuleColour;
+            case CombatFaction.Fernmark: return fernmarkColour;
+            default: return GameSession.PlayerColour; // no single faction set: fall back to the player's colour
+        }
     }
 
     private bool TryGetHomeHex(out Vector2 hex)

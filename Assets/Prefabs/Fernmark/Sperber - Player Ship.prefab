@@ -1,0 +1,166 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &6483826899989109615
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2353325252726164915}
+  - component: {fileID: 5888759073622804502}
+  - component: {fileID: 787588233180039464}
+  - component: {fileID: 6539255251074059447}
+  m_Layer: 0
+  m_Name: Sperber - Player Ship
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2353325252726164915
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6483826899989109615}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 4281005417285281554}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5888759073622804502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6483826899989109615}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9421e906cc8b15a4d9ddab8710af4e2d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpaceShipAuthoringComponent_Dots
+  speed: 16
+  acceleration: 12
+  turnSpeedDegrees: 120
+  drag: 1.5
+  reverseSpeedFactor: 0.4
+  strafeSpeedFactor: 0.6
+  projectileSpeed: 60
+  radarRange: 1200
+  playerControlledInScene: 0
+  maxHealth: 100
+  hitRadius: 3
+  startWithAllWeapons: 1
+  collectorRadius: 12
+  collectorPickupDistance: 1.5
+  collectorPullAcceleration: 60
+  collectorMaxPullSpeed: 40
+  weapon: {fileID: 3660177190966805968, guid: 61d608a22c1798c42bc36480e07a6c02, type: 3}
+  gunDamageScale: 0.6
+--- !u!114 &787588233180039464
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6483826899989109615}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6322364c5a6002a41a9db7058b64281b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Propulsion_Authoring
+  colour: 2
+  engineStyle: 1
+  boostStyle: 3
+  thrusterStyle: 5
+  engineSize: 4
+  thrusterSize: 2
+  fullThrustSpeed: 8
+  boostSpeed: 13
+--- !u!114 &6539255251074059447
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6483826899989109615}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8625341ff8ea4d42b8bfb997c00ef81, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MechanicalParts_Authoring
+  gearSpeed: 40
+  flywheelSpeed: 110
+  drillSpeed: 720
+  pistonTravel: 0.45
+  pistonCyclesPerSecond: 0.6
+--- !u!1001 &4387516229279187193
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2353325252726164915}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 0cd5f258d99639f458d8dce60666629a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0cd5f258d99639f458d8dce60666629a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0cd5f258d99639f458d8dce60666629a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0cd5f258d99639f458d8dce60666629a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0cd5f258d99639f458d8dce60666629a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0cd5f258d99639f458d8dce60666629a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0cd5f258d99639f458d8dce60666629a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0cd5f258d99639f458d8dce60666629a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0cd5f258d99639f458d8dce60666629a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 0cd5f258d99639f458d8dce60666629a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 0cd5f258d99639f458d8dce60666629a, type: 3}
+      propertyPath: m_Name
+      value: Model
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 0cd5f258d99639f458d8dce60666629a, type: 3}
+--- !u!4 &4281005417285281554 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 0cd5f258d99639f458d8dce60666629a, type: 3}
+  m_PrefabInstance: {fileID: 4387516229279187193}
+  m_PrefabAsset: {fileID: 0}

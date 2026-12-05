@@ -61,7 +61,7 @@ public static class EngineEffects
         switch (faction)
         {
             case CombatFaction.PostibuleSanctuary: return FlameColour.Blue;
-            case CombatFaction.FairwayDominion: return FlameColour.Red;
+            case CombatFaction.Fernmark: return FlameColour.Red;
             case CombatFaction.Grix: return FlameColour.Green;
             case CombatFaction.Pirates: return FlameColour.Yellow;
             default: return FlameColour.White;

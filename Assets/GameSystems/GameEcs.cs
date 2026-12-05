@@ -74,6 +74,19 @@ public static class GameEcs
         return true;
     }
 
+    // True if a finished building of this kind exists for this faction.
+    public static bool HasCompleted(BuildingId id, CombatFaction faction)
+    {
+        if (!Ready(out _))
+            return false;
+        NativeArray<Building> buildings = buildingQuery.ToComponentDataArray<Building>(Allocator.Temp);
+        bool found = false;
+        for (int i = 0; i < buildings.Length && !found; i++)
+            found = buildings[i].id == id && buildings[i].faction == faction && buildings[i].IsComplete;
+        buildings.Dispose();
+        return found;
+    }
+
     public static CombatFaction PlayerFaction => TryGetConfig(out AsteroidFieldConfig c) ? c.playerFaction : CombatFaction.None;
 
     // Short cost text such as "60 Fe  40 Si  20 Cu".

@@ -12,11 +12,12 @@ Shader "Spacey/HexGrid"
         _GlowWidth ("Glow width (world units)", Float) = 14
         _FadeStart ("Fade start (distance from camera)", Float) = 700
         _FadeEnd ("Fade end (distance from camera)", Float) = 4000
-        _HomeFill ("Home hex fill opacity", Float) = 0.05
+        _HomeFill ("Home hex fill opacity (HexGridBackground overrides this)", Float) = 0.03
         _HomeLineScale ("Home hex line width multiplier", Float) = 2.5
         [HideInInspector] _HomeHex ("Home hex (q, r) - set by HexGridBackground", Vector) = (0, 0, 0, 0)
-        [HideInInspector] _HomeColor ("Home colour - the player's colour", Color) = (1, 1, 1, 1)
+        [HideInInspector] _HomeColor ("Home colour - the player's faction colour", Color) = (1, 1, 1, 1)
         [HideInInspector] _HasHome ("Has home hex", Float) = 0
+        [Toggle] _HideUnderObjects ("Hide under objects (rocks, ships, buildings cover the grid)", Float) = 1
     }
     SubShader
     {
@@ -33,6 +34,7 @@ Shader "Spacey/HexGrid"
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
                 float _HexSize;
@@ -47,6 +49,7 @@ Shader "Spacey/HexGrid"
                 float4 _HomeHex;
                 float4 _HomeColor;
                 float _HasHome;
+                float _HideUnderObjects;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; };
@@ -80,6 +83,17 @@ Shader "Spacey/HexGrid"
 
             half4 frag(Varyings i) : SV_Target
             {
+                // Draw only over empty space: wherever a rock, ship or building is in this pixel (in front of
+                // the grid or behind it), leave it alone. Needs Depth Texture on in the URP asset (PC_RPAsset has it).
+                if (_HideUnderObjects > 0.5)
+                {
+                    float sceneDepth = SampleSceneDepth(i.positionCS.xy / _ScaledScreenParams.xy);
+                #if UNITY_REVERSED_Z
+                    if (sceneDepth > 1e-6) discard;
+                #else
+                    if (sceneDepth < 1.0 - 1e-6) discard;
+                #endif
+                }
                 float2 hex;
                 float e = HexEdgeDistance(i.positionWS.xz, max(1.0, _HexSize), hex);
                 float home = (_HasHome > 0.5 && all(abs(hex - _HomeHex.xy) < 0.5)) ? 1.0 : 0.0;

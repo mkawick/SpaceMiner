@@ -6,6 +6,8 @@ public enum BuildingId : byte
     WorkerFactory = 0,
     Storage = 1,
     Refinery = 2,
+    Generator = 3,  // power plant (Fernmark and Postibule only; Grix ships have their own generators)
+    Relay = 4,      // carries power on from a generator or another relay
 }
 
 public enum UnitId : byte
@@ -78,6 +80,22 @@ public struct BuildCatalog : IComponentData
     public float refineryRadius;
     public float refineryHealth;
 
+    // Power (Fernmark and Postibule). A generator powers relays and buildings within generatorRange;
+    // a connected relay passes power on within relayRange. powerRangeMultiplier is for tech-tree upgrades.
+    public ResourceCost generatorCost;
+    public float generatorBuildTime;
+    public float generatorRadius;
+    public float generatorHealth;
+    public float generatorRange;
+
+    public ResourceCost relayCost;
+    public float relayBuildTime;
+    public float relayRadius;
+    public float relayHealth;
+    public float relayRange;
+
+    public float powerRangeMultiplier;
+
     public ResourceCost workerBotCost;
     public float workerBotTrainTime;
     public float botSpeed;
@@ -96,10 +114,90 @@ public struct BuildCatalog : IComponentData
     public ResourceCost UnitCost(UnitId unit) => unit == UnitId.WorkerBot ? workerBotCost : UnitRules.PlannedCost(unit);
     public float UnitTime(UnitId unit) => freeBuild ? 0.5f : unit == UnitId.WorkerBot ? workerBotTrainTime : UnitRules.PlannedTime(unit);
 
-    public ResourceCost CostOf(BuildingId id) => id == BuildingId.Storage ? storageCost : id == BuildingId.Refinery ? refineryCost : workerFactoryCost;
-    public float RadiusOf(BuildingId id) => id == BuildingId.Storage ? storageRadius : id == BuildingId.Refinery ? refineryRadius : workerFactoryRadius;
-    public float BuildTimeOf(BuildingId id) => id == BuildingId.Storage ? storageBuildTime : id == BuildingId.Refinery ? refineryBuildTime : workerFactoryBuildTime;
-    public float HealthOf(BuildingId id) => id == BuildingId.Storage ? storageHealth : id == BuildingId.Refinery ? refineryHealth : workerFactoryHealth;
+    public ResourceCost CostOf(BuildingId id)
+    {
+        switch (id)
+        {
+            case BuildingId.Storage: return storageCost;
+            case BuildingId.Refinery: return refineryCost;
+            case BuildingId.Generator: return generatorCost;
+            case BuildingId.Relay: return relayCost;
+            default: return workerFactoryCost;
+        }
+    }
+
+    public float RadiusOf(BuildingId id)
+    {
+        switch (id)
+        {
+            case BuildingId.Storage: return storageRadius;
+            case BuildingId.Refinery: return refineryRadius;
+            case BuildingId.Generator: return generatorRadius;
+            case BuildingId.Relay: return relayRadius;
+            default: return workerFactoryRadius;
+        }
+    }
+
+    public float BuildTimeOf(BuildingId id)
+    {
+        switch (id)
+        {
+            case BuildingId.Storage: return storageBuildTime;
+            case BuildingId.Refinery: return refineryBuildTime;
+            case BuildingId.Generator: return generatorBuildTime;
+            case BuildingId.Relay: return relayBuildTime;
+            default: return workerFactoryBuildTime;
+        }
+    }
+
+    public float HealthOf(BuildingId id)
+    {
+        switch (id)
+        {
+            case BuildingId.Storage: return storageHealth;
+            case BuildingId.Refinery: return refineryHealth;
+            case BuildingId.Generator: return generatorHealth;
+            case BuildingId.Relay: return relayHealth;
+            default: return workerFactoryHealth;
+        }
+    }
+
+    // How far a generator or relay sends power, after tech upgrades. 0 for other buildings.
+    public float PowerRangeOf(BuildingId id)
+    {
+        float m = powerRangeMultiplier > 0f ? powerRangeMultiplier : 1f;
+        return id == BuildingId.Generator ? generatorRange * m : id == BuildingId.Relay ? relayRange * m : 0f;
+    }
+}
+
+public static class PowerRules
+{
+    // Grix ships carry their own generators; the other two factions build a power grid.
+    public static bool UsesPower(CombatFaction faction) =>
+        faction == CombatFaction.Fernmark || faction == CombatFaction.PostibuleSanctuary;
+
+    public static bool IsPowerBuilding(BuildingId id) => id == BuildingId.Generator || id == BuildingId.Relay;
+}
+
+// On generators and relays. PowerNetworkSystem keeps range (catalog x tech multiplier) and connected up to date.
+public struct PowerNode : IComponentData
+{
+    public float range;
+    public bool connected; // a finished generator, or a finished relay linked to one
+}
+
+// On every building of a power-using faction: is it inside a connected generator's or relay's range?
+// Buildings that need power (military, radar, manufacturing) will check this.
+public struct Powered : IComponentData
+{
+    public bool value;
+}
+
+// A relay's status lamp: two parts in the same place (Lamp_On / Lamp_Off in the model); one is shown.
+public struct PowerLamp : IComponentData
+{
+    public Entity on;
+    public Entity off;
 }
 
 // A building prefab per faction. faction None = the fallback used when a faction has no prefab.

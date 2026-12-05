@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -43,6 +44,12 @@ public class RadialBuildMenu : MonoBehaviour
 
     private GUIStyle titleStyle, smallStyle, tipStyle;
 
+    // Power grid shown while placing a generator or relay.
+    private struct GridNode { public Vector3 position; public float range; public bool connected; }
+    private readonly List<GridNode> grid = new List<GridNode>();
+    private static readonly Color PowerOn = new Color(0.882f, 0.463f, 0.2f, 0.9f);   // #E17633
+    private static readonly Color PowerOff = new Color(0.965f, 0.937f, 0.933f, 0.35f); // #F6EFEE, faint
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AttachOnPlay()
     {
@@ -50,14 +57,26 @@ public class RadialBuildMenu : MonoBehaviour
             new GameObject("Radial Build Menu").AddComponent<RadialBuildMenu>();
     }
 
-    // A build menu slot for a building, greyed out when Bot Config switches it off.
+    // A build menu slot for a building, greyed out when Bot Config switches it off,
+    // or (refinery) until the player has a finished storage depot.
     private static Slot BuildingSlot(BuildingId id, CombatFaction faction)
     {
         bool allowed = BotConfig.Rules.Allows(id);
+        string subtitle = allowed ? FactionNames.English(id) : "off (Bot Config)";
+        if (allowed && id == BuildingId.Refinery && !GameEcs.HasCompleted(BuildingId.Storage, faction))
+        {
+            allowed = false;
+            subtitle = "needs a " + FactionNames.Name(BuildingId.Storage, faction);
+        }
+        if (allowed && id == BuildingId.Relay && !GameEcs.HasCompleted(BuildingId.Generator, faction))
+        {
+            allowed = false;
+            subtitle = "needs a " + FactionNames.Name(BuildingId.Generator, faction);
+        }
         return new Slot
         {
             title = FactionNames.Name(id, faction),
-            subtitle = allowed ? FactionNames.English(id) : "off (Bot Config)",
+            subtitle = subtitle,
             enabled = allowed,
             id = id
         };
@@ -66,14 +85,20 @@ public class RadialBuildMenu : MonoBehaviour
     private void BuildSlots()
     {
         CombatFaction faction = GameEcs.PlayerFaction;
-        slots = new[]
+        var list = new List<Slot>
         {
             BuildingSlot(BuildingId.WorkerFactory, faction),
             BuildingSlot(BuildingId.Storage, faction),
             BuildingSlot(BuildingId.Refinery, faction),
-            new Slot { title = "Defense Tower", subtitle = "coming soon" },
-            new Slot { title = "Radar", subtitle = "coming soon" },
         };
+        if (PowerRules.UsesPower(faction)) // Grix ships have their own generators
+        {
+            list.Add(BuildingSlot(BuildingId.Generator, faction));
+            list.Add(BuildingSlot(BuildingId.Relay, faction));
+        }
+        list.Add(new Slot { title = "Defense Tower", subtitle = "coming soon" });
+        list.Add(new Slot { title = "Radar", subtitle = "coming soon" });
+        slots = list.ToArray();
     }
 
     private void Update()
@@ -317,16 +342,58 @@ public class RadialBuildMenu : MonoBehaviour
             GLDraw.WorldCircle(ship.Position, catalog.placementRange, new Color(1f, 1f, 1f, 0.35f), 1.5f, 72, dashed: true);
         GLDraw.WorldCircle(ghostPosition, catalog.RadiusOf(placingId), colour, 3f, 48);
         GLDraw.WorldCircle(ghostPosition, catalog.RadiusOf(placingId) * 0.15f, colour, 2f, 16);
+
+        // Generators and relays: the grid so far, and how far the new one will reach.
+        string powerText = null;
+        if (PowerRules.IsPowerBuilding(placingId))
+        {
+            RefreshGrid();
+            bool connects = placingId == BuildingId.Generator;
+            foreach (GridNode node in grid)
+            {
+                GLDraw.WorldCircle(node.position, node.range, node.connected ? PowerOn * new Color(1f, 1f, 1f, 0.45f) : PowerOff, 1.5f, 96, dashed: true);
+                if (node.connected && Vector2.Distance(new Vector2(node.position.x, node.position.z), new Vector2(ghostPosition.x, ghostPosition.z)) <= node.range)
+                    connects = true;
+            }
+            float range = catalog.PowerRangeOf(placingId);
+            GLDraw.WorldCircle(ghostPosition, range, connects ? PowerOn : PowerOff, 2.5f, 96);
+            powerText = $"Power range {range:0}" + (placingId == BuildingId.Relay ? (connects ? " - connected" : " - out of reach of the grid") : "");
+        }
         GLDraw.End();
 
         CombatFaction faction = GameEcs.PlayerFaction;
         string cost = catalog.freeBuild ? "Free (testing)" : GameEcs.CostText(catalog.CostOf(placingId));
         string text = $"{FactionNames.Name(placingId, faction)} ({FactionNames.English(placingId)})\n{cost}";
+        if (powerText != null)
+            text += "\n" + powerText;
         if (!ghostValid && ghostProblem != null)
             text += "\n" + ghostProblem;
         Vector2 m = GameInput.MouseGui();
         tipStyle.normal.textColor = ghostValid ? Color.white : new Color(1f, 0.6f, 0.55f);
-        GUI.Label(new Rect(m.x + 18f, m.y + 12f, 260f, 60f), text, tipStyle);
+        GUI.Label(new Rect(m.x + 18f, m.y + 12f, 280f, 80f), text, tipStyle);
+    }
+
+    // The player's generators and relays, with their current range and whether they're connected.
+    private void RefreshGrid()
+    {
+        grid.Clear();
+        if (!GameEcs.Ready(out EntityManager em))
+            return;
+        CombatFaction faction = GameEcs.PlayerFaction;
+        NativeArray<Entity> entities = GameEcs.BuildingQuery.ToEntityArray(Allocator.Temp);
+        for (int i = 0; i < entities.Length; i++)
+        {
+            if (!em.HasComponent<PowerNode>(entities[i]) || em.GetComponentData<Building>(entities[i]).faction != faction)
+                continue;
+            PowerNode node = em.GetComponentData<PowerNode>(entities[i]);
+            grid.Add(new GridNode
+            {
+                position = em.GetComponentData<LocalTransform>(entities[i]).Position,
+                range = node.range,
+                connected = node.connected
+            });
+        }
+        entities.Dispose();
     }
 
     private void EnsureStyles()

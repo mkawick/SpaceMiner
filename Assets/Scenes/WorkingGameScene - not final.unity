@@ -854,7 +854,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d92d65bda121e594f8f1cd8974dc9bc1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameSession
-  startingShipType: 1
+  startingShipType: 3
+  shipFromFaction: 1
+  grixShipType: 1
+  postibuleShipType: 2
+  fernmarkShipType: 3
   joinTimeout: 10
   playerColour: {r: 0.4953458, g: 0.9528301, b: 0.45843703, a: 1}
   teamColourMaterial: {fileID: 0}
@@ -884,6 +888,7 @@ MonoBehaviour:
   attackShips: 1
   workerFactory: 1
   storageDepot: 1
+  refinery: 1
   trainingDrones: 1
 --- !u!43 &553271161
 Mesh:
@@ -2192,6 +2197,10 @@ MonoBehaviour:
   hexSize: 0
   height: -2
   quadSize: 12000
+  grixColour: {r: 0.36, g: 0.76, b: 0.48, a: 1}
+  postibuleColour: {r: 0.36, g: 0.61, b: 0.92, a: 1}
+  fernmarkColour: {r: 0.89, g: 0.38, b: 0.38, a: 1}
+  homeFill: 0.03
 --- !u!4 &1486325033
 Transform:
   m_ObjectHideFlags: 0
