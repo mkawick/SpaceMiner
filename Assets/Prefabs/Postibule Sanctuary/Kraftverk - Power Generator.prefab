@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 9140768558961411829}
   - component: {fileID: 1737230691777319847}
+  - component: {fileID: 1039941562725414546}
   m_Layer: 0
   m_Name: Kraftverk - Power Generator
   m_TagString: Untagged
@@ -50,6 +51,19 @@ MonoBehaviour:
   drillSpeed: 720
   pistonTravel: 0.45
   pistonCyclesPerSecond: 0.6
+--- !u!114 &1039941562725414546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8754544077419691702}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a427e16f2cf64744ba9edc986fe84136, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PowerAnchor_Authoring
+  fallbackHeight: 6
 --- !u!1001 &2475708077301066858
 PrefabInstance:
   m_ObjectHideFlags: 0

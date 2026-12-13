@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3205255637477858871}
   - component: {fileID: 4798194683236066841}
+  - component: {fileID: 400883970535747940}
   m_Layer: 0
   m_Name: Rela - Relay Pylon
   m_TagString: Untagged
@@ -45,6 +46,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d8615de9ceee4345a8c693f96be05ad, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PowerLamp_Authoring
+--- !u!114 &400883970535747940
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1961115746457768912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a427e16f2cf64744ba9edc986fe84136, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PowerAnchor_Authoring
+  fallbackHeight: 6
 --- !u!1001 &927204270559344371
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -216,7 +216,7 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   layerMatrix: {fileID: 11400000, guid: d2d3f1cb4bbf89f418ebcd15381dbf51, type: 2}
-  playerFaction: 4
+  playerFaction: 2
   playerStartSlot: 0
 --- !u!114 &514786757
 MonoBehaviour:
@@ -338,6 +338,20 @@ MonoBehaviour:
   botProjectileSpeed: 45
   botSelectRadius: 2.5
   botHealth: 40
+  gathererCost:
+    iron: 20
+    copper: 8
+    silicate: 0
+    ice: 0
+    carbon: 0
+    gold: 0
+    fermite: 0
+  gathererTrainTime: 10
+  gathererCapacity: 60
+  gathererReach: 90
+  gathererSpeedFactor: 0.8
+  gathererPrefab: {fileID: 0}
+  grixGatherer: {fileID: 0}
 --- !u!114 &514786758
 MonoBehaviour:
   m_ObjectHideFlags: 0
