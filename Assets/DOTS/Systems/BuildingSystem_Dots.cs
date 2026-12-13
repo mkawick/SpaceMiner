@@ -314,15 +314,18 @@ public partial struct BuildingSystem_Dots : ISystem
         int botCount = SystemAPI.QueryBuilder().WithAll<WorkerBot>().Build().CalculateEntityCount();
         for (int i = 0; i < spawns.Length; i++)
         {
-            if (spawnUnits[i] != UnitId.WorkerBot)
+            UnitId unit = spawnUnits[i];
+            if (unit != UnitId.WorkerBot && unit != UnitId.Gatherer)
                 continue; // other unit types don't exist yet
+            bool isGatherer = unit == UnitId.Gatherer;
             Entity factory = spawns[i];
             LocalTransform factoryTransform = em.GetComponentData<LocalTransform>(factory);
             Building building = em.GetComponentData<Building>(factory);
-            Entity unitPrefab = FindUnitPrefab(em, catalogEntity, UnitId.WorkerBot, building.faction, botPrefab);
+            Entity fallback = isGatherer ? em.GetComponentData<WorkerBotPrefab>(catalogEntity).gatherer : botPrefab;
+            Entity unitPrefab = FindUnitPrefab(em, catalogEntity, unit, building.faction, fallback);
             if (unitPrefab == Entity.Null)
             {
-                UnityEngine.Debug.LogWarning("No mining bot prefab; add one to BuildCatalog_Authoring.");
+                UnityEngine.Debug.LogWarning("No " + unit + " prefab; add one to BuildCatalog_Authoring.");
                 continue;
             }
             TrainQueue queue = em.GetComponentData<TrainQueue>(factory);
@@ -342,6 +345,8 @@ public partial struct BuildingSystem_Dots : ISystem
             em.SetComponentData(bot, t);
             botCount++;
             em.AddComponentData(bot, new WorkerBot { state = BotState.Idle, home = factory, number = botCount });
+            if (isGatherer)
+                em.AddComponentData(bot, new Gatherer { capacity = catalog.gathererCapacity });
             em.AddComponentData(bot, new Selectable { radius = botRadius, kind = 0 });
             Combat.ApplyTargetable(em, bot,
                 new Targetable { layer = CollisionLayer.Bot, radius = botRadius, density = 0f },
@@ -352,7 +357,7 @@ public partial struct BuildingSystem_Dots : ISystem
                 pickupDistance = math.max(1.5f, botRadius),
                 pullAcceleration = 60f,
                 maxPullSpeed = 40f,
-                capacity = catalog.botCargoCapacity
+                capacity = isGatherer ? catalog.gathererCapacity : catalog.botCargoCapacity
             });
             DynamicBuffer<CargoItem> held = em.AddBuffer<CargoItem>(bot);
             for (int c = 0; c < AsteroidFieldRules.ResourceCount; c++)

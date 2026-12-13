@@ -299,10 +299,16 @@ public class SelectionController : MonoBehaviour
             return;
         }
         Entity factory = SelectedFactory(em);
-        int botCount = 0;
+        int botCount = 0, gathererCount = 0;
         foreach (Entity e in selected)
             if (em.Exists(e) && em.HasComponent<WorkerBot>(e))
-                botCount++;
+            {
+                if (em.HasComponent<Gatherer>(e))
+                    gathererCount++;
+                else
+                    botCount++;
+            }
+        botCount += gathererCount;
         if (factory == Entity.Null && botCount == 0)
             return;
 
@@ -317,9 +323,17 @@ public class SelectionController : MonoBehaviour
         GameInput.RegisterUiRect(panelRect);
         DrawPanelBackground(panelRect);
         float x = panelRect.x + 12f, y = panelRect.y + 8f, w = width - 24f;
-        string botName = FactionNames.Name(UnitId.WorkerBot, faction);
-        GUI.Label(new Rect(x, y, w, 20f), $"{botCount} × {botName} ({FactionNames.English(UnitId.WorkerBot)})", panelTitle);
-        GUI.Label(new Rect(x, y + 22f, w, 18f), "Right-click an asteroid to mine it, or open space to move there.", panelText);
+        int minerCount = botCount - gathererCount;
+        string title = "";
+        if (minerCount > 0)
+            title = $"{minerCount} × {FactionNames.Name(UnitId.WorkerBot, faction)} ({FactionNames.English(UnitId.WorkerBot)})";
+        if (gathererCount > 0)
+            title += (title.Length > 0 ? ",  " : "") + $"{gathererCount} × {FactionNames.Name(UnitId.Gatherer, faction)} ({FactionNames.English(UnitId.Gatherer)})";
+        GUI.Label(new Rect(x, y, w, 20f), title, panelTitle);
+        string hint = minerCount > 0
+            ? "Right-click an asteroid to mine it, or open space to move there."
+            : "Right-click near your miners to park it there; miners within reach unload into it.";
+        GUI.Label(new Rect(x, y + 22f, w, 18f), hint, panelText);
     }
 
     private static void DrawPanelBackground(Rect r)
@@ -337,6 +351,7 @@ public class SelectionController : MonoBehaviour
         switch (unit)
         {
             case UnitId.WorkerBot: return new Color(0xE1 / 255f, 0x76 / 255f, 0x33 / 255f);   // #E17633
+            case UnitId.Gatherer: return new Color(0xE1 / 255f, 0x76 / 255f, 0x33 / 255f);    // #E17633, mining family
             case UnitId.BuilderBot: return new Color(0xCC / 255f, 0xE8 / 255f, 0xCC / 255f);  // #CCE8CC
             case UnitId.DefenderBot: return new Color(0xCC / 255f, 0x8C / 255f, 0xC8 / 255f); // #CC8CC8
             case UnitId.AttackerBot: return new Color(0x67 / 255f, 0x13 / 255f, 0x51 / 255f); // #671351
@@ -349,6 +364,7 @@ public class SelectionController : MonoBehaviour
         switch (unit)
         {
             case UnitId.WorkerBot: return "M";
+            case UnitId.Gatherer: return "G";
             case UnitId.BuilderBot: return "B";
             case UnitId.DefenderBot: return "D";
             case UnitId.AttackerBot: return "A";

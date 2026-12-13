@@ -31,6 +31,7 @@ public partial struct PowerNetworkSystem_Dots : ISystem
         int n = nodes.Length;
         var range = new NativeArray<float>(n, Allocator.Temp);
         var connected = new NativeArray<bool>(n, Allocator.Temp);
+        var source = new NativeArray<Entity>(n, Allocator.Temp); // who fed each relay, for the power arcs
         var open = new NativeList<int>(n, Allocator.Temp);
 
         // Generators start the network.
@@ -56,13 +57,14 @@ public partial struct PowerNetworkSystem_Dots : ISystem
                 if (math.distance(nodePlaces[i].Position.xz, nodePlaces[j].Position.xz) <= range[i])
                 {
                     connected[j] = true;
+                    source[j] = nodes[i];
                     open.Add(j);
                 }
             }
         }
 
         for (int i = 0; i < n; i++)
-            em.SetComponentData(nodes[i], new PowerNode { range = range[i], connected = connected[i] });
+            em.SetComponentData(nodes[i], new PowerNode { range = range[i], connected = connected[i], source = source[i] });
 
         // Which buildings are inside a connected node's range.
         foreach (var (powered, building, transform) in
@@ -90,6 +92,7 @@ public partial struct PowerNetworkSystem_Dots : ISystem
         nodePlaces.Dispose();
         range.Dispose();
         connected.Dispose();
+        source.Dispose();
         open.Dispose();
     }
 

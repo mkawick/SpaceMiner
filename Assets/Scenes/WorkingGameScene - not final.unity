@@ -820,6 +820,7 @@ GameObject:
   - component: {fileID: 444692820}
   - component: {fileID: 444692821}
   - component: {fileID: 444692822}
+  - component: {fileID: 444692823}
   m_Layer: 0
   m_Name: GameSession
   m_TagString: Untagged
@@ -890,6 +891,44 @@ MonoBehaviour:
   storageDepot: 1
   refinery: 1
   trainingDrones: 1
+--- !u!114 &444692823
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 444692819}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65cd70269c88d1541a76b3c91434b8e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PowerArcs
+  lightningCore: {r: 0.962264, g: 0.8808186, b: 0.44482008, a: 1}
+  lightningGlow: {r: 0.882, g: 0.463, b: 0.2, a: 0.45}
+  lightningWidth: 0.35
+  glowWidth: 1.6
+  reshapePerSecond: 12
+  jitter: 0.035
+  ribbonColour: {r: 0.30827242, g: 0.40094328, b: 0.30827242, a: 0.85}
+  ribbonWidth: 0.5
+  ribbonWave: 1.2
+  ribbonSpeed: 2.5
+  burstInterval: {x: 2, y: 4}
+  sparksPerBurst: 6
+  sparkSpeed: 3
+  sparkLife: 0.35
+  sparkSize: 0.35
+  sparkColour: {r: 0.99904686, g: 1, b: 0.5943395, a: 1}
+  confettiPerBurst: 5
+  confettiSpeed: 1.2
+  confettiLife: 1.2
+  confettiSize: 0.32
+  confettiColours:
+  - {r: 0.8, g: 0.91, b: 0.8, a: 1}
+  - {r: 0.965, g: 0.937, b: 0.933, a: 1}
+  - {r: 0.8, g: 0.549, b: 0.784, a: 1}
+  lift: 0.06
+  maxPoints: 40
 --- !u!43 &553271161
 Mesh:
   m_ObjectHideFlags: 0

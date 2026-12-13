@@ -44,6 +44,7 @@ public struct GameRules : IComponentData
         switch (unit)
         {
             case UnitId.WorkerBot: return miners;
+            case UnitId.Gatherer: return miners; // part of mining for now
             case UnitId.BuilderBot: return builders;
             case UnitId.DefenderBot: return defenders;
             case UnitId.AttackerBot: return attackers;

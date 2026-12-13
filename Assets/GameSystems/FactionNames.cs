@@ -32,6 +32,7 @@ public static class FactionNames
             case UnitId.AttackerBot: return Pick(faction, grix: "Napadač", fernmark: "Angreifer", postibule: "Anfallare", english: "Attacker");
             case UnitId.DefenceShip: return Pick(faction, grix: "Stražar", fernmark: "Wächter", postibule: "Väktare", english: "Defence ship");
             case UnitId.AttackShip:  return Pick(faction, grix: "Jurišnik", fernmark: "Stürmer", postibule: "Stormare", english: "Attack ship");
+            case UnitId.Gatherer:    return Pick(faction, grix: "Prijevoznik", fernmark: "Sammler", postibule: "Bärare", english: "Gatherer");
             default:
                 return id.ToString();
         }
@@ -60,6 +61,7 @@ public static class FactionNames
             case UnitId.AttackerBot: return "Attacker";
             case UnitId.DefenceShip: return "Defence ship";
             case UnitId.AttackShip: return "Attack ship";
+            case UnitId.Gatherer: return "Gatherer";
             default: return id.ToString();
         }
     }

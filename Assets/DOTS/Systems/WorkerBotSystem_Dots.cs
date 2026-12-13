@@ -45,8 +45,8 @@ public partial struct WorkerBotSystem_Dots : ISystem
         // Collect the bots first, then update them one at a time, so reading other entities'
         // transforms never overlaps a write-enabled query over LocalTransform.
         var bots = new NativeList<Entity>(Allocator.Temp);
-        foreach (var (worker, entity) in SystemAPI.Query<RefRO<WorkerBot>>().WithEntityAccess())
-            bots.Add(entity);
+        foreach (var (worker, entity) in SystemAPI.Query<RefRO<WorkerBot>>().WithNone<Gatherer>().WithEntityAccess())
+            bots.Add(entity); // gatherers have their own system
 
         var asteroids = new NativeList<AsteroidInfo>(Allocator.Temp);
         bool asteroidsLoaded = false;
@@ -158,6 +158,38 @@ public partial struct WorkerBotSystem_Dots : ISystem
 
                 case BotState.Returning:
                 {
+                    // A gatherer with room nearby, and closer than any drop-off: unload into it and go straight back to work.
+                    float reach = catalog.gathererReach;
+                    Entity nearestDrop = NearestDropOff(ref state, t.Position.xz);
+                    if (nearestDrop != Entity.Null)
+                    {
+                        float3 dropAt = SystemAPI.GetComponent<LocalTransform>(nearestDrop).Position;
+                        float toDrop = math.distance(dropAt.xz, t.Position.xz) - SystemAPI.GetComponent<Building>(nearestDrop).radius;
+                        reach = math.min(reach, math.max(0f, toDrop));
+                    }
+                    Entity carrier = NearestGatherer(ref state, t.Position.xz, reach);
+                    if (carrier != Entity.Null)
+                    {
+                        float3 at = SystemAPI.GetComponent<LocalTransform>(carrier).Position;
+                        float carrierRadius = SystemAPI.HasComponent<Targetable>(carrier) ? SystemAPI.GetComponent<Targetable>(carrier).radius : 3f;
+                        float3 side = at + math.normalizesafe(t.Position - at, new float3(0f, 0f, 1f)) * (carrierRadius + 2f);
+                        if (!MoveTowards(ref t, side, catalog, dt, 1.5f))
+                            break;
+                        DynamicBuffer<CargoItem> load = SystemAPI.GetBuffer<CargoItem>(carrier);
+                        float room = SystemAPI.GetComponent<Gatherer>(carrier).capacity - Total(load);
+                        for (int i = 0; i < held.Length && i < load.Length && room > 0f; i++)
+                        {
+                            float moved = math.min(held[i].amount, room);
+                            load[i] = new CargoItem { amount = load[i].amount + moved };
+                            held[i] = new CargoItem { amount = held[i].amount - moved };
+                            room -= moved;
+                        }
+                        // Still holding some (it filled up)? Keep returning: the next gatherer or a drop-off takes the rest.
+                        if (Total(held) <= 0.01f)
+                            bot.state = BotState.Mining;
+                        break;
+                    }
+
                     // Always head for the closest drop-off, so a hive built near the asteroids shortens every trip.
                     Entity dropOff = NearestDropOff(ref state, t.Position.xz);
                     if (dropOff != Entity.Null)
@@ -279,6 +311,27 @@ public partial struct WorkerBotSystem_Dots : ISystem
                 bestSqr = dSqr;
                 best = list[i].entity;
             }
+        }
+        return best;
+    }
+
+    // The closest gatherer within reach that is serving (not hauling) and has room.
+    private Entity NearestGatherer(ref SystemState state, float2 from, float reach)
+    {
+        Entity best = Entity.Null;
+        float bestSqr = reach * reach;
+        foreach (var (gatherer, transform, entity) in
+                 SystemAPI.Query<RefRO<Gatherer>, RefRO<LocalTransform>>().WithEntityAccess())
+        {
+            if (gatherer.ValueRO.hauling)
+                continue;
+            float dSqr = math.distancesq(transform.ValueRO.Position.xz, from);
+            if (dSqr >= bestSqr)
+                continue;
+            if (Total(SystemAPI.GetBuffer<CargoItem>(entity)) >= gatherer.ValueRO.capacity - 0.5f)
+                continue;
+            bestSqr = dSqr;
+            best = entity;
         }
         return best;
     }

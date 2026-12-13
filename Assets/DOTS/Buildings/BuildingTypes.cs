@@ -18,6 +18,7 @@ public enum UnitId : byte
     AttackerBot = 3, // planned
     DefenceShip = 4, // planned
     AttackShip = 5,  // planned
+    Gatherer = 6,    // follows a group of miners, takes their ore, hauls it home when full
 }
 
 // An amount of each ResourceType, in enum order.
@@ -111,8 +112,16 @@ public struct BuildCatalog : IComponentData
     public float botScale;             // size multiplier for mining bots (model, click and hit radius)
     public ResourceCost startingResources; // what the player starts with
 
-    public ResourceCost UnitCost(UnitId unit) => unit == UnitId.WorkerBot ? workerBotCost : UnitRules.PlannedCost(unit);
-    public float UnitTime(UnitId unit) => freeBuild ? 0.5f : unit == UnitId.WorkerBot ? workerBotTrainTime : UnitRules.PlannedTime(unit);
+    public ResourceCost gathererCost;
+    public float gathererTrainTime;
+    public float gathererCapacity;     // how much ore it carries before flying home
+    public float gathererReach;        // miners this close hand their ore to it; it follows miners this close to its post
+    public float gathererSpeedFactor;  // times bot speed (loaded haulers are slower)
+
+    public ResourceCost UnitCost(UnitId unit) =>
+        unit == UnitId.WorkerBot ? workerBotCost : unit == UnitId.Gatherer ? gathererCost : UnitRules.PlannedCost(unit);
+    public float UnitTime(UnitId unit) => freeBuild ? 0.5f
+        : unit == UnitId.WorkerBot ? workerBotTrainTime : unit == UnitId.Gatherer ? gathererTrainTime : UnitRules.PlannedTime(unit);
 
     public ResourceCost CostOf(BuildingId id)
     {
@@ -184,6 +193,13 @@ public struct PowerNode : IComponentData
 {
     public float range;
     public bool connected; // a finished generator, or a finished relay linked to one
+    public Entity source;  // what powers this relay (a generator or another relay); Null for generators
+}
+
+// Where power arcs attach on a generator or relay, in the building's own space (from the model's LinkPoint).
+public struct PowerAnchor : IComponentData
+{
+    public float3 offset;
 }
 
 // On every building of a power-using faction: is it inside a connected generator's or relay's range?
@@ -211,7 +227,20 @@ public struct FactionBuildingPrefab : IBufferElementData
 
 public struct WorkerBotPrefab : IComponentData
 {
-    public Entity prefab; // used when a faction has no mining bot of its own
+    public Entity prefab;   // used when a faction has no mining bot of its own
+    public Entity gatherer; // used when a faction has no gatherer of its own (the Grix Prijevoznik for now)
+}
+
+// A gatherer bot (it also has a WorkerBot, so it can be selected and ordered like a miner).
+// Serving: it stays near the miners around its post, and they unload into it. Hauling: full (or under fire),
+// it flies to the nearest drop-off, unloads, and goes back. Right-click an asteroid or a spot to move its post.
+public struct Gatherer : IComponentData
+{
+    public bool hauling;
+    public float3 post;
+    public bool hasPost;
+    public bool ordered;   // the player picked this spot: keep it until miners have worked near it
+    public float capacity;
 }
 
 // A unit prefab per faction (e.g. the Grix Rudar). Factions without one use WorkerBotPrefab.
@@ -281,9 +310,9 @@ public static class UnitRules
     public const int MaxQueue = 10;
 
     // What the bot factory offers, in menu order.
-    public static readonly UnitId[] FactoryUnits = { UnitId.WorkerBot, UnitId.BuilderBot, UnitId.DefenderBot, UnitId.AttackerBot };
+    public static readonly UnitId[] FactoryUnits = { UnitId.WorkerBot, UnitId.Gatherer, UnitId.BuilderBot, UnitId.DefenderBot, UnitId.AttackerBot };
 
-    public static bool Implemented(UnitId unit) => unit == UnitId.WorkerBot;
+    public static bool Implemented(UnitId unit) => unit == UnitId.WorkerBot || unit == UnitId.Gatherer;
 
     public static ResourceCost PlannedCost(UnitId unit)
     {

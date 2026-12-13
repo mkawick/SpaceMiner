@@ -116,6 +116,21 @@ public class BuildCatalog_Authoring : MonoBehaviour
     public float botProjectileSpeed = 45f;
     public float botSelectRadius = 2.5f;
     public float botHealth = 40f;
+
+    [Header("Gatherer bot")]
+    [Tooltip("Follows the miners around its post; they unload into it, and it hauls the ore home when full")]
+    public ResourceCost gathererCost = new ResourceCost { iron = 20, copper = 8 };
+    public float gathererTrainTime = 10f;
+    [Tooltip("Ore it carries before flying home (a miner carries Bot Cargo Capacity)")]
+    public float gathererCapacity = 60f;
+    [Tooltip("Miners this close hand their ore to it, and it follows miners this close to its post")]
+    public float gathererReach = 90f;
+    [Tooltip("Times the bot speed")]
+    [Range(0.2f, 1.5f)] public float gathererSpeedFactor = 0.8f;
+    [Tooltip("Used when a faction has no gatherer of its own. Empty = Assets/Prefabs/Grix/Prijevoznik - Transport.prefab")]
+    public GameObject gathererPrefab;
+    [Tooltip("Empty = Assets/Prefabs/Grix/Prijevoznik - Transport.prefab")]
+    public GameObject grixGatherer;
 }
 
 class BuildCatalog_Baker : Baker<BuildCatalog_Authoring>
@@ -163,7 +178,12 @@ class BuildCatalog_Baker : Baker<BuildCatalog_Authoring>
             botSelectRadius = a.botSelectRadius,
             botHealth = math.max(1f, a.botHealth),
             botScale = math.max(0.1f, a.botScale),
-            startingResources = a.startingResources
+            startingResources = a.startingResources,
+            gathererCost = a.gathererCost,
+            gathererTrainTime = math.max(0.1f, a.gathererTrainTime),
+            gathererCapacity = math.max(1f, a.gathererCapacity),
+            gathererReach = math.max(10f, a.gathererReach),
+            gathererSpeedFactor = math.clamp(a.gathererSpeedFactor, 0.2f, 1.5f)
         });
 
         DynamicBuffer<FactionBuildingPrefab> buildings = AddBuffer<FactionBuildingPrefab>(entity);
@@ -189,11 +209,14 @@ class BuildCatalog_Baker : Baker<BuildCatalog_Authoring>
         AddUnit(units, UnitId.WorkerBot, CombatFaction.Grix, a.grixWorkerBot, "Assets/Prefabs/Grix/Rudar - Mining Bot.prefab");
         AddUnit(units, UnitId.WorkerBot, CombatFaction.Fernmark, a.fernmarkWorkerBot, "Assets/Prefabs/Fernmark/Schurfer - Mining Bot.prefab");
         AddUnit(units, UnitId.WorkerBot, CombatFaction.PostibuleSanctuary, a.postibuleWorkerBot, "Assets/Prefabs/Postibule Sanctuary/Gravare - Mining Bot.prefab");
+        AddUnit(units, UnitId.Gatherer, CombatFaction.Grix, a.grixGatherer, "Assets/Prefabs/Grix/Prijevoznik - Transport.prefab");
 
         GameObject bot = Resolve(a.workerBotPrefab, "Assets/Prefabs/Worker Bot.prefab");
+        GameObject gatherer = Resolve(a.gathererPrefab, "Assets/Prefabs/Grix/Prijevoznik - Transport.prefab");
         AddComponent(entity, new WorkerBotPrefab
         {
-            prefab = bot != null ? GetEntity(bot, TransformUsageFlags.Dynamic) : Entity.Null
+            prefab = bot != null ? GetEntity(bot, TransformUsageFlags.Dynamic) : Entity.Null,
+            gatherer = gatherer != null ? GetEntity(gatherer, TransformUsageFlags.Dynamic) : Entity.Null
         });
     }
 

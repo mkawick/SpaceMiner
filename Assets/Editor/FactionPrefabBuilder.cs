@@ -26,9 +26,9 @@ public static class FactionPrefabBuilder
     private struct Item
     {
         public string model, prefab;
-        public bool ship, bot, mech, lamp;
-        public Item(string model, string prefab, bool ship = false, bool bot = false, bool mech = false, bool lamp = false)
-        { this.model = model; this.prefab = prefab; this.ship = ship; this.bot = bot; this.mech = mech; this.lamp = lamp; }
+        public bool ship, bot, mech, lamp, power;
+        public Item(string model, string prefab, bool ship = false, bool bot = false, bool mech = false, bool lamp = false, bool power = false)
+        { this.model = model; this.prefab = prefab; this.ship = ship; this.bot = bot; this.mech = mech; this.lamp = lamp; this.power = power; }
     }
 
     // Engine flames on bots: small, and full size at bot cruising speed.
@@ -51,8 +51,8 @@ public static class FactionPrefabBuilder
         new Item("Post_Gravare.fbx", "Gravare - Mining Bot.prefab", bot: true),
         new Item("Post_Robotkammare.fbx", "Robotkammare - Worker Factory.prefab"),
         new Item("Post_Forrad.fbx", "Forrad - Storage Depot.prefab"),
-        new Item("Post_Rela.fbx", "Rela - Relay Pylon.prefab", lamp: true),
-        new Item("Post_Kraftverk.fbx", "Kraftverk - Power Generator.prefab", mech: true),
+        new Item("Post_Rela.fbx", "Rela - Relay Pylon.prefab", lamp: true, power: true),
+        new Item("Post_Kraftverk.fbx", "Kraftverk - Power Generator.prefab", mech: true, power: true),
         new Item("Post_Raffinaderi.fbx", "Raffinaderi - Refinery.prefab"),
         new Item("Post_Svala.fbx", "Svala - Player Ship.prefab", ship: true),
     };
@@ -65,8 +65,8 @@ public static class FactionPrefabBuilder
         new Item("Fern_Lager.fbx", "Lager - Storage Depot.prefab", mech: true),
         new Item("Fern_Raffinerie.fbx", "Raffinerie - Refinery.prefab", mech: true),
         new Item("Fern_Sperber.fbx", "Sperber - Player Ship.prefab", ship: true, mech: true),
-        new Item("Fern_Kraftwerk.fbx", "Kraftwerk - Power Generator.prefab", mech: true),
-        new Item("Fern_Strommast.fbx", "Strommast - Relay.prefab", lamp: true),
+        new Item("Fern_Kraftwerk.fbx", "Kraftwerk - Power Generator.prefab", mech: true, power: true),
+        new Item("Fern_Strommast.fbx", "Strommast - Relay.prefab", lamp: true, power: true),
     };
 
     [MenuItem("Tools/Spacey/Build Fernmark Prefabs")]
@@ -122,6 +122,8 @@ public static class FactionPrefabBuilder
                     EnsureMechanicalParts(prefabPath);
                 if (item.lamp)
                     EnsurePowerLamp(prefabPath);
+                if (item.power)
+                    EnsureComponent<PowerAnchor_Authoring>(prefabPath);
                 kept++;
                 continue;
             }
@@ -143,6 +145,8 @@ public static class FactionPrefabBuilder
                 root.AddComponent<MechanicalParts_Authoring>();
             if (item.lamp)
                 root.AddComponent<PowerLamp_Authoring>();
+            if (item.power)
+                root.AddComponent<PowerAnchor_Authoring>();
             PrefabUtility.SaveAsPrefabAsset(root, prefabPath); // overwriting keeps the asset ID
             Object.DestroyImmediate(root);
             created++;
@@ -207,6 +211,17 @@ public static class FactionPrefabBuilder
         if (contents.GetComponent<MechanicalParts_Authoring>() == null)
         {
             contents.AddComponent<MechanicalParts_Authoring>();
+            PrefabUtility.SaveAsPrefabAsset(contents, prefabPath);
+        }
+        PrefabUtility.UnloadPrefabContents(contents);
+    }
+
+    private static void EnsureComponent<T>(string prefabPath) where T : Component
+    {
+        GameObject contents = PrefabUtility.LoadPrefabContents(prefabPath);
+        if (contents.GetComponent<T>() == null)
+        {
+            contents.AddComponent<T>();
             PrefabUtility.SaveAsPrefabAsset(contents, prefabPath);
         }
         PrefabUtility.UnloadPrefabContents(contents);
