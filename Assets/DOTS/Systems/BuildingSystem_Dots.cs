@@ -26,10 +26,16 @@ public partial struct BuildingSystem_Dots : ISystem
             ? SystemAPI.GetSingleton<AsteroidFieldConfig>().playerFaction
             : CombatFaction.None;
 
-        PlaceRequestedBuildings(ref state, em, catalogEntity, catalog, player, playerPosition, faction);
+        // Each faction's multipliers on the shared numbers (copied, so structural changes can't invalidate them).
+        NativeArray<FactionTuning> tunings = em.HasBuffer<FactionTuning>(catalogEntity)
+            ? em.GetBuffer<FactionTuning>(catalogEntity).ToNativeArray(Allocator.Temp)
+            : new NativeArray<FactionTuning>(0, Allocator.Temp);
+
+        PlaceRequestedBuildings(ref state, em, catalogEntity, catalog, player, playerPosition, faction, FactionTuning.Find(tunings, faction));
         QueueRequestedBots(ref state, em, catalog, player);
         Construct(ref state, catalog, dt);
-        Train(ref state, em, catalogEntity, catalog, player, dt);
+        Train(ref state, em, catalogEntity, catalog, player, dt, tunings);
+        tunings.Dispose();
     }
 
     private bool TryGetPlayer(ref SystemState state, out Entity player, out float3 position)
@@ -47,7 +53,7 @@ public partial struct BuildingSystem_Dots : ISystem
     }
 
     private void PlaceRequestedBuildings(ref SystemState state, EntityManager em, Entity catalogEntity, BuildCatalog catalog,
-                                         Entity player, float3 playerPosition, CombatFaction faction)
+                                         Entity player, float3 playerPosition, CombatFaction faction, FactionTuning tune)
     {
         EntityQuery requestQuery = SystemAPI.QueryBuilder().WithAll<BuildRequest>().Build();
         if (requestQuery.IsEmpty)
@@ -93,7 +99,7 @@ public partial struct BuildingSystem_Dots : ISystem
             }
 
             float radius = catalog.RadiusOf(request.id);
-            ResourceCost cost = catalog.CostOf(request.id);
+            ResourceCost cost = catalog.CostOf(request.id, tune);
             float3 position = new float3(request.position.x, 0f, request.position.z);
 
             if (!IsPlacementValid(ref state, position, radius, playerPosition, catalog.placementRange))
@@ -126,7 +132,7 @@ public partial struct BuildingSystem_Dots : ISystem
 #endif
             LocalTransform t = em.GetComponentData<LocalTransform>(building);
             float baseScale = t.Scale;
-            float buildTime = catalog.freeBuild ? 0.5f : catalog.BuildTimeOf(request.id);
+            float buildTime = catalog.freeBuild ? 0.5f : catalog.BuildTimeOf(request.id, tune);
             t.Position = position;
             t.Rotation = request.rotation;
             t.Scale = baseScale * 0.2f;
@@ -144,12 +150,20 @@ public partial struct BuildingSystem_Dots : ISystem
             em.AddComponentData(building, new Selectable { radius = radius, kind = 1 });
             Combat.ApplyTargetable(em, building,
                 new Targetable { layer = CollisionLayer.Building, radius = radius, density = 0.2f },
-                catalog.HealthOf(request.id), faction);
+                catalog.HealthOf(request.id, tune), faction);
             if (request.id == BuildingId.WorkerFactory)
             {
                 em.AddComponentData(building, new TrainQueue());
                 em.AddBuffer<QueuedUnit>(building);
             }
+            if (request.id == BuildingId.Watchtower)
+                em.AddComponentData(building, new Turret
+                {
+                    range = catalog.watchtowerRange,
+                    interval = catalog.watchtowerFireInterval,
+                    damage = catalog.watchtowerDamage,
+                    muzzleHeight = 10.6f // the placeholder's turret head
+                });
             if (usesPower)
             {
                 em.AddComponentData(building, new Powered());
@@ -261,7 +275,8 @@ public partial struct BuildingSystem_Dots : ISystem
 
     // Each factory works through its queue. The front unit is paid for when it starts; if the player
     // can't afford it (or its type is switched off in Bot Config) the queue stalls until they can.
-    private void Train(ref SystemState state, EntityManager em, Entity catalogEntity, BuildCatalog catalog, Entity player, float dt)
+    private void Train(ref SystemState state, EntityManager em, Entity catalogEntity, BuildCatalog catalog, Entity player, float dt,
+                       NativeArray<FactionTuning> tunings)
     {
         Entity botPrefab = em.GetComponentData<WorkerBotPrefab>(catalogEntity).prefab;
         GameRules rules = SystemAPI.HasSingleton<GameRules>() ? SystemAPI.GetSingleton<GameRules>() : GameRules.Default;
@@ -289,7 +304,7 @@ public partial struct BuildingSystem_Dots : ISystem
             }
             if (!progress.ValueRO.paid)
             {
-                ResourceCost cost = catalog.UnitCost(unit);
+                ResourceCost cost = catalog.UnitCost(unit, FactionTuning.Find(tunings, building.ValueRO.faction));
                 if (!catalog.freeBuild && !cost.CanAfford(cargo))
                 {
                     progress.ValueRW.stalled = true;
@@ -301,7 +316,7 @@ public partial struct BuildingSystem_Dots : ISystem
             }
             progress.ValueRW.stalled = false;
             progress.ValueRW.progress += dt;
-            if (progress.ValueRO.progress < catalog.UnitTime(unit))
+            if (progress.ValueRO.progress < catalog.UnitTime(unit, FactionTuning.Find(tunings, building.ValueRO.faction)))
                 continue;
 
             progress.ValueRW.progress = 0f;
@@ -321,6 +336,7 @@ public partial struct BuildingSystem_Dots : ISystem
             Entity factory = spawns[i];
             LocalTransform factoryTransform = em.GetComponentData<LocalTransform>(factory);
             Building building = em.GetComponentData<Building>(factory);
+            FactionTuning tune = FactionTuning.Find(tunings, building.faction);
             Entity fallback = isGatherer ? em.GetComponentData<WorkerBotPrefab>(catalogEntity).gatherer : botPrefab;
             Entity unitPrefab = FindUnitPrefab(em, catalogEntity, unit, building.faction, fallback);
             if (unitPrefab == Entity.Null)
@@ -334,7 +350,8 @@ public partial struct BuildingSystem_Dots : ISystem
 
             // Park bots in a ring around the factory, spaced out by how many it has made.
             float angle = queue.trained * 0.7f;
-            float ring = building.radius + botRadius * 1.6f + 2f + (queue.trained / 9) * botRadius * 2.2f;
+            // Outside the building's footprint (models can be wider than it), further out for bigger gatherers.
+            float ring = building.radius * 1.25f + botRadius * (isGatherer ? 3f : 1.6f) + 4f + (queue.trained / 9) * botRadius * 2.2f;
             float3 offset = new float3(math.sin(angle), 0f, math.cos(angle)) * ring;
 
             Entity bot = em.Instantiate(unitPrefab);
@@ -346,18 +363,18 @@ public partial struct BuildingSystem_Dots : ISystem
             botCount++;
             em.AddComponentData(bot, new WorkerBot { state = BotState.Idle, home = factory, number = botCount });
             if (isGatherer)
-                em.AddComponentData(bot, new Gatherer { capacity = catalog.gathererCapacity });
+                em.AddComponentData(bot, new Gatherer { capacity = catalog.gathererCapacity * tune.gathererCapacity });
             em.AddComponentData(bot, new Selectable { radius = botRadius, kind = 0 });
             Combat.ApplyTargetable(em, bot,
                 new Targetable { layer = CollisionLayer.Bot, radius = botRadius, density = 0f },
-                catalog.botHealth, building.faction);
+                catalog.botHealth * tune.minerHealth, building.faction);
             em.AddComponentData(bot, new OreCollector
             {
                 radius = math.max(catalog.botCollectorRadius, botRadius * 2f),
                 pickupDistance = math.max(1.5f, botRadius),
                 pullAcceleration = 60f,
                 maxPullSpeed = 40f,
-                capacity = isGatherer ? catalog.gathererCapacity : catalog.botCargoCapacity
+                capacity = isGatherer ? catalog.gathererCapacity * tune.gathererCapacity : catalog.botCargoCapacity * tune.minerCargo
             });
             DynamicBuffer<CargoItem> held = em.AddBuffer<CargoItem>(bot);
             for (int c = 0; c < AsteroidFieldRules.ResourceCount; c++)

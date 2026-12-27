@@ -84,6 +84,59 @@ public static class FactionPrefabBuilder
         BuildGrix();
         BuildPostibule();
         BuildFernmark();
+        BuildPlaceholderWatchtower();
+    }
+
+    // A stand-in Watchtower made of primitives, used by every faction until each has its own model.
+    // Base plinth, mast, a radar halo that turns (Spin_Z_ = round the up axis, via MechanicalParts) and a turret head.
+    public const string WatchtowerPlaceholderPath = "Assets/Prefabs/Placeholders/Watchtower.prefab";
+
+    [MenuItem("Tools/Spacey/Build Placeholder Watchtower")]
+    public static void BuildPlaceholderWatchtower()
+    {
+        Directory.CreateDirectory("Assets/Prefabs/Placeholders");
+        Material hull = AssetDatabase.LoadAssetAtPath<Material>("Assets/Models/Postibule/Materials/Post_Hull.mat");
+        Material blue = AssetDatabase.LoadAssetAtPath<Material>("Assets/Models/Postibule/Materials/Post_Blue.mat");
+        Material gold = AssetDatabase.LoadAssetAtPath<Material>("Assets/Models/Postibule/Materials/Post_Gold.mat");
+        Material glow = AssetDatabase.LoadAssetAtPath<Material>("Assets/Models/Postibule/Materials/Post_Aurora.mat");
+        Material team = AssetDatabase.LoadAssetAtPath<Material>(TeamColourPath);
+
+        GameObject root = new GameObject("Watchtower (placeholder)");
+        Part(root.transform, "Plinth", PrimitiveType.Cylinder, new Vector3(0f, 0.4f, 0f), new Vector3(7f, 0.4f, 7f), hull);
+        Part(root.transform, "TeamBand", PrimitiveType.Cylinder, new Vector3(0f, 0.85f, 0f), new Vector3(6.2f, 0.08f, 6.2f), team != null ? team : blue);
+        Part(root.transform, "Mast", PrimitiveType.Cylinder, new Vector3(0f, 5f, 0f), new Vector3(1.1f, 4.2f, 1.1f), hull);
+        Part(root.transform, "Ring1", PrimitiveType.Cylinder, new Vector3(0f, 3f, 0f), new Vector3(1.4f, 0.12f, 1.4f), blue);
+        Part(root.transform, "Ring2", PrimitiveType.Cylinder, new Vector3(0f, 6f, 0f), new Vector3(1.3f, 0.12f, 1.3f), blue);
+        // The radar halo turns: a thin glowing disc with two vanes so the turning shows.
+        Transform halo = new GameObject("Spin_Z_Halo") /* Blender-style name: Z = up */.transform;
+        halo.SetParent(root.transform, false);
+        halo.localPosition = new Vector3(0f, 9.2f, 0f);
+        Part(halo, "Disc", PrimitiveType.Cylinder, Vector3.zero, new Vector3(5f, 0.05f, 5f), glow);
+        Part(halo, "VaneA", PrimitiveType.Cube, new Vector3(2.3f, 0f, 0f), new Vector3(0.9f, 0.25f, 0.4f), gold);
+        Part(halo, "VaneB", PrimitiveType.Cube, new Vector3(-2.3f, 0f, 0f), new Vector3(0.9f, 0.25f, 0.4f), gold);
+        Part(root.transform, "Head", PrimitiveType.Sphere, new Vector3(0f, 10.6f, 0f), new Vector3(1.8f, 1.5f, 1.8f), hull);
+        Part(root.transform, "Lens", PrimitiveType.Cylinder, new Vector3(0f, 10.6f, 1f), new Vector3(0.45f, 0.4f, 0.45f), glow,
+             Quaternion.Euler(90f, 0f, 0f));
+        root.AddComponent<MechanicalParts_Authoring>();
+
+        PrefabUtility.SaveAsPrefabAsset(root, WatchtowerPlaceholderPath);
+        Object.DestroyImmediate(root);
+        AssetDatabase.SaveAssets();
+        Debug.Log("Placeholder Watchtower built: " + WatchtowerPlaceholderPath);
+    }
+
+    private static void Part(Transform parent, string name, PrimitiveType type, Vector3 position, Vector3 scale, Material material,
+                             Quaternion? rotation = null)
+    {
+        GameObject go = GameObject.CreatePrimitive(type);
+        go.name = name;
+        Object.DestroyImmediate(go.GetComponent<Collider>()); // no physics on buildings
+        go.transform.SetParent(parent, false);
+        go.transform.localPosition = position;
+        go.transform.localRotation = rotation ?? Quaternion.identity;
+        go.transform.localScale = scale;
+        if (material != null)
+            go.GetComponent<MeshRenderer>().sharedMaterial = material;
     }
 
     private static void Build(string faction, string modelFolder, string prefabFolder, Item[] items)

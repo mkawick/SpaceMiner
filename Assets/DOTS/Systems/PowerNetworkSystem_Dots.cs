@@ -8,7 +8,9 @@ using Unity.Transforms;
 //   - each generator and relay gets its range from the Build Catalog (times the tech multiplier)
 //   - finished generators are connected; a finished relay is connected if a connected generator or
 //     relay of the same faction has it in range (so relays chain outwards from a generator)
-//   - every building of a power-using faction is Powered if a connected generator or relay reaches it
+//   - connected nodes that reach each other form one grid; its supply = its finished generators' output
+//   - every building of a power-using faction is Powered if a connected generator or relay reaches it and,
+//     when it draws power, its grid still has enough left (first come, first served)
 //   - relay lamps show Lamp_On while connected, Lamp_Off otherwise
 [UpdateAfter(typeof(BuildingSystem_Dots))]
 public partial struct PowerNetworkSystem_Dots : ISystem
@@ -63,19 +65,87 @@ public partial struct PowerNetworkSystem_Dots : ISystem
             }
         }
 
+        // Grids: connected nodes of one faction that reach each other share one supply.
+        var grid = new NativeArray<int>(n, Allocator.Temp);
         for (int i = 0; i < n; i++)
-            em.SetComponentData(nodes[i], new PowerNode { range = range[i], connected = connected[i], source = source[i] });
+            grid[i] = i;
+        for (int i = 0; i < n; i++)
+            for (int j = i + 1; j < n; j++)
+            {
+                if (!connected[i] || !connected[j] || nodeBuildings[i].faction != nodeBuildings[j].faction)
+                    continue;
+                float d = math.distance(nodePlaces[i].Position.xz, nodePlaces[j].Position.xz);
+                if (d <= range[i] || d <= range[j])
+                    Union(grid, i, j);
+            }
 
-        // Which buildings are inside a connected node's range.
+        NativeArray<FactionTuning> tunings = SystemAPI.TryGetSingletonBuffer<FactionTuning>(out DynamicBuffer<FactionTuning> tuningBuffer, true)
+            ? tuningBuffer.ToNativeArray(Allocator.Temp)
+            : new NativeArray<FactionTuning>(0, Allocator.Temp);
+        var supply = new NativeArray<float>(n, Allocator.Temp);
+        var demand = new NativeArray<float>(n, Allocator.Temp);
+        var left = new NativeArray<float>(n, Allocator.Temp);
+        for (int i = 0; i < n; i++)
+            if (connected[i] && nodeBuildings[i].id == BuildingId.Generator)
+                supply[Root(grid, i)] += catalog.GeneratorOutput(FactionTuning.Find(tunings, nodeBuildings[i].faction));
+        for (int i = 0; i < n; i++)
+            left[i] = supply[i];
+
+        // Buildings: covered by a connected node, and served from that grid's supply in turn.
         foreach (var (powered, building, transform) in
                  SystemAPI.Query<RefRW<Powered>, RefRO<Building>, RefRO<LocalTransform>>())
         {
-            bool on = false;
-            for (int i = 0; i < n && !on; i++)
-                on = connected[i] && nodeBuildings[i].faction == building.ValueRO.faction &&
-                     math.distance(nodePlaces[i].Position.xz, transform.ValueRO.Position.xz) <= range[i];
-            powered.ValueRW.value = on;
+            int g = -1;
+            for (int i = 0; i < n && g < 0; i++)
+                if (connected[i] && nodeBuildings[i].faction == building.ValueRO.faction &&
+                    math.distance(nodePlaces[i].Position.xz, transform.ValueRO.Position.xz) <= range[i])
+                    g = Root(grid, i);
+
+            float draw = building.ValueRO.IsComplete ? catalog.PowerDrawOf(building.ValueRO.id) : 0f;
+            bool on = g >= 0;
+            if (on && draw > 0f)
+            {
+                demand[g] += draw;
+                on = left[g] >= draw;
+                if (on)
+                    left[g] -= draw;
+            }
+            powered.ValueRW = new Powered
+            {
+                value = on,
+                draw = draw,
+                gridSupply = g >= 0 ? supply[g] : 0f,
+                gridDemand = 0f // filled in below, once every building has been counted
+            };
         }
+        // Second pass: every building learns its grid's full demand.
+        foreach (var (powered, building, transform) in
+                 SystemAPI.Query<RefRW<Powered>, RefRO<Building>, RefRO<LocalTransform>>())
+        {
+            for (int i = 0; i < n; i++)
+                if (connected[i] && nodeBuildings[i].faction == building.ValueRO.faction &&
+                    math.distance(nodePlaces[i].Position.xz, transform.ValueRO.Position.xz) <= range[i])
+                {
+                    powered.ValueRW.gridDemand = demand[Root(grid, i)];
+                    break;
+                }
+        }
+
+        for (int i = 0; i < n; i++)
+        {
+            int g = Root(grid, i);
+            em.SetComponentData(nodes[i], new PowerNode
+            {
+                range = range[i], connected = connected[i], source = source[i],
+                gridSupply = connected[i] ? supply[g] : 0f,
+                gridDemand = connected[i] ? demand[g] : 0f
+            });
+        }
+        grid.Dispose();
+        supply.Dispose();
+        demand.Dispose();
+        left.Dispose();
+        tunings.Dispose();
 
         // Relay lamps (structural changes, so after the queries).
         for (int i = 0; i < n; i++)
@@ -94,6 +164,24 @@ public partial struct PowerNetworkSystem_Dots : ISystem
         connected.Dispose();
         source.Dispose();
         open.Dispose();
+    }
+
+    private static int Root(NativeArray<int> grid, int i)
+    {
+        while (grid[i] != i)
+        {
+            grid[i] = grid[grid[i]];
+            i = grid[i];
+        }
+        return i;
+    }
+
+    private static void Union(NativeArray<int> grid, int a, int b)
+    {
+        a = Root(grid, a);
+        b = Root(grid, b);
+        if (a != b)
+            grid[b] = a;
     }
 
     private static void Show(EntityManager em, Entity part, bool visible)

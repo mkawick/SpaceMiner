@@ -16,6 +16,8 @@ public static class FactionNames
                 return Pick(faction, grix: "Generator", fernmark: "Kraftwerk", postibule: "Kraftverk", english: "Power Generator");
             case BuildingId.Relay:
                 return Pick(faction, grix: "Relej", fernmark: "Strommast", postibule: "Relä", english: "Relay");
+            case BuildingId.Watchtower:
+                return Pick(faction, grix: "Stražarnica", fernmark: "Wachturm", postibule: "Vakttorn", english: "Watchtower");
             default:
                 return id.ToString();
         }
@@ -47,6 +49,7 @@ public static class FactionNames
             case BuildingId.Refinery: return "Refinery";
             case BuildingId.Generator: return "Power Generator";
             case BuildingId.Relay: return "Relay";
+            case BuildingId.Watchtower: return "Watchtower";
             default: return id.ToString();
         }
     }

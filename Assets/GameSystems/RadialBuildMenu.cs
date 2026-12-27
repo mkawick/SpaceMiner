@@ -96,7 +96,7 @@ public class RadialBuildMenu : MonoBehaviour
             list.Add(BuildingSlot(BuildingId.Generator, faction));
             list.Add(BuildingSlot(BuildingId.Relay, faction));
         }
-        list.Add(new Slot { title = "Defense Tower", subtitle = "coming soon" });
+        list.Add(BuildingSlot(BuildingId.Watchtower, faction));
         list.Add(new Slot { title = "Radar", subtitle = "coming soon" });
         slots = list.ToArray();
     }
@@ -241,7 +241,7 @@ public class RadialBuildMenu : MonoBehaviour
         if (!catalog.freeBuild)
         {
             DynamicBuffer<CargoItem> cargo = em.GetBuffer<CargoItem>(player, true);
-            if (!catalog.CostOf(placingId).CanAfford(cargo))
+            if (!catalog.CostOf(placingId, GameEcs.Tuning(GameEcs.PlayerFaction)).CanAfford(cargo))
             {
                 ghostProblem = "Not enough resources";
                 return;
@@ -358,14 +358,19 @@ public class RadialBuildMenu : MonoBehaviour
             float range = catalog.PowerRangeOf(placingId);
             GLDraw.WorldCircle(ghostPosition, range, connects ? PowerOn : PowerOff, 2.5f, 96);
             powerText = $"Power range {range:0}" + (placingId == BuildingId.Relay ? (connects ? " - connected" : " - out of reach of the grid") : "");
+            if (placingId == BuildingId.Generator)
+                powerText += $"\nSupplies {catalog.GeneratorOutput(GameEcs.Tuning(GameEcs.PlayerFaction)):0} power";
         }
         GLDraw.End();
 
         CombatFaction faction = GameEcs.PlayerFaction;
-        string cost = catalog.freeBuild ? "Free (testing)" : GameEcs.CostText(catalog.CostOf(placingId));
+        string cost = catalog.freeBuild ? "Free (testing)" : GameEcs.CostText(catalog.CostOf(placingId, GameEcs.Tuning(faction)));
         string text = $"{FactionNames.Name(placingId, faction)} ({FactionNames.English(placingId)})\n{cost}";
         if (powerText != null)
             text += "\n" + powerText;
+        float draw = catalog.PowerDrawOf(placingId);
+        if (draw > 0f)
+            text += $"\nNeeds {draw:0} power from a grid in range";
         if (!ghostValid && ghostProblem != null)
             text += "\n" + ghostProblem;
         Vector2 m = GameInput.MouseGui();

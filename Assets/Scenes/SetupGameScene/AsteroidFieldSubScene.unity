@@ -202,8 +202,8 @@ MonoBehaviour:
   wildAsteroidsPerHex: {x: 2, y: 6}
   radiusRange: {x: 4, y: 18}
   spinDegreesPerSecond: {x: 2, y: 8}
-  oreDropChance: 0.5
-  orePerAsteroid: 100
+  oreDropChance: 0.344
+  orePerAsteroid: 300
   oreScatterDistance: {x: 1, y: 2}
   oreScatterTime: 0.4
   oreSpreadDegrees: 70
@@ -230,6 +230,64 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f6e7d81346dd81409f7e9585035c594, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BuildCatalog_Authoring
+  factionTuning:
+  - faction: 1
+    minerFireInterval: 1
+    minerCargo: 1
+    minerTrainTime: 1
+    minerCost: 1
+    minerHealth: 1
+    gathererCapacity: 1
+    gathererTrainTime: 1
+    gathererCost: 1
+    buildTime: 1
+    buildingCost: 1
+    buildingHealth: 1
+    factoryCost: 1
+    storageCost: 1
+    refineryCost: 1
+    generatorCost: 1
+    relayCost: 1
+    relayBuildTime: 1
+    generatorOutput: 1
+  - faction: 4
+    minerFireInterval: 1
+    minerCargo: 1
+    minerTrainTime: 1
+    minerCost: 1
+    minerHealth: 1
+    gathererCapacity: 1
+    gathererTrainTime: 1
+    gathererCost: 1
+    buildTime: 1
+    buildingCost: 1
+    buildingHealth: 1
+    factoryCost: 1
+    storageCost: 1
+    refineryCost: 1
+    generatorCost: 1
+    relayCost: 1
+    relayBuildTime: 1
+    generatorOutput: 1
+  - faction: 2
+    minerFireInterval: 1.15
+    minerCargo: 1.2
+    minerTrainTime: 1.3
+    minerCost: 1
+    minerHealth: 0.8
+    gathererCapacity: 1
+    gathererTrainTime: 1
+    gathererCost: 1
+    buildTime: 1.1
+    buildingCost: 1
+    buildingHealth: 1
+    factoryCost: 1
+    storageCost: 0.9
+    refineryCost: 1
+    generatorCost: 0.9
+    relayCost: 0.8
+    relayBuildTime: 0.75
+    generatorOutput: 1
   startingResources:
     iron: 100
     copper: 30
@@ -313,7 +371,24 @@ MonoBehaviour:
   relayRange: 40
   fernmarkRelay: {fileID: 4119979873888983699, guid: 2c78309dded2ed44e8d96960cb96e500, type: 3}
   postibuleRelay: {fileID: 1961115746457768912, guid: 9b0e7768941cca74fa751a935c2f406b, type: 3}
+  watchtowerCost:
+    iron: 60
+    copper: 30
+    silicate: 20
+    ice: 0
+    carbon: 0
+    gold: 0
+    fermite: 0
+  watchtowerBuildTime: 14
+  watchtowerRadius: 5
+  watchtowerHealth: 350
+  watchtowerPowerDraw: 25
+  watchtowerRange: 70
+  watchtowerFireInterval: 0.8
+  watchtowerPrefab: {fileID: 0}
   powerRangeMultiplier: 1
+  generatorOutput: 100
+  powerOutputMultiplier: 1
   workerBotCost:
     iron: 8
     copper: 2

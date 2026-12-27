@@ -87,6 +87,21 @@ public static class GameEcs
         return found;
     }
 
+    // A faction's multipliers on the shared Build Catalog numbers (FactionTuning.Neutral when it has none).
+    public static FactionTuning Tuning(CombatFaction faction)
+    {
+        if (!Ready(out EntityManager em) || catalogQuery.CalculateEntityCount() != 1)
+            return FactionTuning.Neutral;
+        Entity catalog = catalogQuery.GetSingletonEntity();
+        if (!em.HasBuffer<FactionTuning>(catalog))
+            return FactionTuning.Neutral;
+        DynamicBuffer<FactionTuning> all = em.GetBuffer<FactionTuning>(catalog, true);
+        for (int i = 0; i < all.Length; i++)
+            if (all[i].faction == faction)
+                return all[i];
+        return FactionTuning.Neutral;
+    }
+
     public static CombatFaction PlayerFaction => TryGetConfig(out AsteroidFieldConfig c) ? c.playerFaction : CombatFaction.None;
 
     // Short cost text such as "60 Fe  40 Si  20 Cu".

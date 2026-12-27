@@ -1,3 +1,4 @@
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 
@@ -8,6 +9,7 @@ public enum BuildingId : byte
     Refinery = 2,
     Generator = 3,  // power plant (Fernmark and Postibule only; Grix ships have their own generators)
     Relay = 4,      // carries power on from a generator or another relay
+    Watchtower = 5, // first military building: radar + a light laser; needs power (Fernmark, Postibule)
 }
 
 public enum UnitId : byte
@@ -26,6 +28,13 @@ public enum UnitId : byte
 public struct ResourceCost
 {
     public float iron, copper, silicate, ice, carbon, gold, fermite;
+
+    // Every amount times m, rounded to whole units.
+    public ResourceCost Scaled(float m) => new ResourceCost
+    {
+        iron = math.round(iron * m), copper = math.round(copper * m), silicate = math.round(silicate * m),
+        ice = math.round(ice * m), carbon = math.round(carbon * m), gold = math.round(gold * m), fermite = math.round(fermite * m)
+    };
 
     public float Get(int type)
     {
@@ -96,6 +105,17 @@ public struct BuildCatalog : IComponentData
     public float relayRange;
 
     public float powerRangeMultiplier;
+    public ResourceCost watchtowerCost;
+    public float watchtowerBuildTime;
+    public float watchtowerRadius;
+    public float watchtowerHealth;
+    public float watchtowerPowerDraw;   // Grix towers draw nothing (their own generators)
+    public float watchtowerRange;       // laser reach
+    public float watchtowerFireInterval;
+    public float watchtowerDamage;
+
+    public float generatorOutput;        // power one finished generator supplies to its grid
+    public float powerOutputMultiplier;  // tech-tree upgrades to generator output (Kraftverk / Kraftwerk stages)
 
     public ResourceCost workerBotCost;
     public float workerBotTrainTime;
@@ -118,6 +138,13 @@ public struct BuildCatalog : IComponentData
     public float gathererReach;        // miners this close hand their ore to it; it follows miners this close to its post
     public float gathererSpeedFactor;  // times bot speed (loaded haulers are slower)
 
+    // The same numbers after a faction's tuning (see FactionTuning).
+    public ResourceCost CostOf(BuildingId id, in FactionTuning t) => CostOf(id).Scaled(t.BuildingCostMul(id));
+    public float BuildTimeOf(BuildingId id, in FactionTuning t) => BuildTimeOf(id) * t.BuildTimeMul(id);
+    public float HealthOf(BuildingId id, in FactionTuning t) => HealthOf(id) * t.buildingHealth;
+    public ResourceCost UnitCost(UnitId unit, in FactionTuning t) => UnitCost(unit).Scaled(t.UnitCostMul(unit));
+    public float UnitTime(UnitId unit, in FactionTuning t) => freeBuild ? 0.5f : UnitTime(unit) * t.UnitTimeMul(unit);
+
     public ResourceCost UnitCost(UnitId unit) =>
         unit == UnitId.WorkerBot ? workerBotCost : unit == UnitId.Gatherer ? gathererCost : UnitRules.PlannedCost(unit);
     public float UnitTime(UnitId unit) => freeBuild ? 0.5f
@@ -131,6 +158,7 @@ public struct BuildCatalog : IComponentData
             case BuildingId.Refinery: return refineryCost;
             case BuildingId.Generator: return generatorCost;
             case BuildingId.Relay: return relayCost;
+            case BuildingId.Watchtower: return watchtowerCost;
             default: return workerFactoryCost;
         }
     }
@@ -143,6 +171,7 @@ public struct BuildCatalog : IComponentData
             case BuildingId.Refinery: return refineryRadius;
             case BuildingId.Generator: return generatorRadius;
             case BuildingId.Relay: return relayRadius;
+            case BuildingId.Watchtower: return watchtowerRadius;
             default: return workerFactoryRadius;
         }
     }
@@ -155,6 +184,7 @@ public struct BuildCatalog : IComponentData
             case BuildingId.Refinery: return refineryBuildTime;
             case BuildingId.Generator: return generatorBuildTime;
             case BuildingId.Relay: return relayBuildTime;
+            case BuildingId.Watchtower: return watchtowerBuildTime;
             default: return workerFactoryBuildTime;
         }
     }
@@ -167,9 +197,17 @@ public struct BuildCatalog : IComponentData
             case BuildingId.Refinery: return refineryHealth;
             case BuildingId.Generator: return generatorHealth;
             case BuildingId.Relay: return relayHealth;
+            case BuildingId.Watchtower: return watchtowerHealth;
             default: return workerFactoryHealth;
         }
     }
+
+    // Power a finished generator of this faction supplies, after tech upgrades and faction tuning.
+    public float GeneratorOutput(in FactionTuning t) =>
+        generatorOutput * (powerOutputMultiplier > 0f ? powerOutputMultiplier : 1f) * t.generatorOutput;
+
+    // Power a building needs to work. 0 = works without power (everything today; the Vakttorn comes next).
+    public float PowerDrawOf(BuildingId id) => id == BuildingId.Watchtower ? watchtowerPowerDraw : 0f;
 
     // How far a generator or relay sends power, after tech upgrades. 0 for other buildings.
     public float PowerRangeOf(BuildingId id)
@@ -194,6 +232,8 @@ public struct PowerNode : IComponentData
     public float range;
     public bool connected; // a finished generator, or a finished relay linked to one
     public Entity source;  // what powers this relay (a generator or another relay); Null for generators
+    public float gridSupply; // power all generators on this node's grid supply
+    public float gridDemand; // power the buildings on this grid ask for
 }
 
 // Where power arcs attach on a generator or relay, in the building's own space (from the model's LinkPoint).
@@ -206,7 +246,31 @@ public struct PowerAnchor : IComponentData
 // Buildings that need power (military, radar, manufacturing) will check this.
 public struct Powered : IComponentData
 {
-    public bool value;
+    public bool value;       // inside a connected grid's range, and (if it draws power) the grid had enough left for it
+    public float draw;       // what it needs (0 = works without power)
+    public float gridSupply; // its grid's total supply and demand, for the building panel
+    public float gridDemand;
+}
+
+// A defensive turret on a building (the Watchtower): shoots the nearest pirate in range while the
+// building is finished and, for power-using factions, powered.
+public struct Turret : IComponentData
+{
+    public float range;
+    public float interval;
+    public float timer;
+    public float damage;
+    public float muzzleHeight; // where the beam leaves the tower
+}
+
+// One shot of a turret's beam, drawn by TurretBeams for a moment (TurretSystem ages and removes it).
+public struct TurretBeam : IComponentData
+{
+    public float3 from;
+    public float3 to;
+    public CombatFaction faction;
+    public float age;
+    public float life;
 }
 
 // A relay's status lamp: two parts in the same place (Lamp_On / Lamp_Off in the model); one is shown.
@@ -214,6 +278,70 @@ public struct PowerLamp : IComponentData
 {
     public Entity on;
     public Entity off;
+}
+
+// How one faction differs from the shared Build Catalog numbers: multipliers, 1 = the shared value.
+// This is where each faction's power curve is tuned (see the Faction Strategy Synopsis). Baked from
+// BuildCatalog_Authoring's Faction Tuning list onto the catalog entity.
+[InternalBufferCapacity(3)]
+public struct FactionTuning : IBufferElementData
+{
+    public CombatFaction faction;
+
+    // Mining bots
+    public float minerFireInterval; // > 1 = mines more slowly
+    public float minerCargo;
+    public float minerTrainTime;
+    public float minerCost;
+    public float minerHealth;
+
+    // Gatherers
+    public float gathererCapacity;
+    public float gathererTrainTime;
+    public float gathererCost;
+
+    // Buildings: all of them, then per building on top
+    public float buildTime;
+    public float buildingCost;
+    public float buildingHealth;
+    public float factoryCost;
+    public float storageCost;
+    public float refineryCost;
+    public float generatorCost;
+    public float relayCost;
+    public float relayBuildTime;
+    public float generatorOutput;
+
+    public static FactionTuning Neutral => new FactionTuning
+    {
+        faction = CombatFaction.None,
+        minerFireInterval = 1f, minerCargo = 1f, minerTrainTime = 1f, minerCost = 1f, minerHealth = 1f,
+        gathererCapacity = 1f, gathererTrainTime = 1f, gathererCost = 1f,
+        buildTime = 1f, buildingCost = 1f, buildingHealth = 1f,
+        factoryCost = 1f, storageCost = 1f, refineryCost = 1f, generatorCost = 1f, relayCost = 1f, relayBuildTime = 1f,
+        generatorOutput = 1f
+    };
+
+    public float BuildingCostMul(BuildingId id)
+    {
+        float m = id == BuildingId.WorkerFactory ? factoryCost : id == BuildingId.Storage ? storageCost
+                : id == BuildingId.Refinery ? refineryCost : id == BuildingId.Generator ? generatorCost
+                : id == BuildingId.Relay ? relayCost : 1f;
+        return buildingCost * m;
+    }
+
+    public float BuildTimeMul(BuildingId id) => buildTime * (id == BuildingId.Relay ? relayBuildTime : 1f);
+    public float UnitCostMul(UnitId unit) => unit == UnitId.WorkerBot ? minerCost : unit == UnitId.Gatherer ? gathererCost : 1f;
+    public float UnitTimeMul(UnitId unit) => unit == UnitId.WorkerBot ? minerTrainTime : unit == UnitId.Gatherer ? gathererTrainTime : 1f;
+
+    // The tuning for a faction, or Neutral when it has none.
+    public static FactionTuning Find(NativeArray<FactionTuning> all, CombatFaction faction)
+    {
+        for (int i = 0; i < all.Length; i++)
+            if (all[i].faction == faction)
+                return all[i];
+        return Neutral;
+    }
 }
 
 // A building prefab per faction. faction None = the fallback used when a faction has no prefab.

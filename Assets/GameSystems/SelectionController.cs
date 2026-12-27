@@ -15,6 +15,8 @@ public class SelectionController : MonoBehaviour
 {
     public float dragThreshold = 6f;
     public float clickTolerance = 1.5f;
+    [Tooltip("Size of the bot factory panel (1 = original size)")]
+    [Range(0.3f, 1.5f)] public float factoryPanelScale = 0.5f;
 
     private readonly List<Entity> selected = new List<Entity>();
     private bool dragging;
@@ -314,7 +316,11 @@ public class SelectionController : MonoBehaviour
 
         if (factory != Entity.Null)
         {
+            // Drawn at Factory Panel Scale: GUI coordinates (and mouse positions) are scaled together.
+            Matrix4x4 old = GUI.matrix;
+            GUI.matrix = Matrix4x4.Scale(new Vector3(factoryPanelScale, factoryPanelScale, 1f)) * old;
             DrawFactoryPanel(em, factory, faction);
+            GUI.matrix = old;
             return;
         }
 
@@ -392,13 +398,16 @@ public class SelectionController : MonoBehaviour
     {
         Building building = em.GetComponentData<Building>(factory);
         GameEcs.TryGetCatalog(out BuildCatalog catalog);
+        FactionTuning tune = GameEcs.Tuning(building.faction);
         GameRules rules = BotConfig.Rules;
         Event e = Event.current;
         string tooltip = null;
 
         float width = 560f, height = building.IsComplete ? 178f : 72f;
-        panelRect = new Rect((Screen.width - width) * 0.5f, Screen.height - height - 16f, width, height);
-        GameInput.RegisterUiRect(panelRect);
+        float s = Mathf.Max(0.1f, factoryPanelScale);
+        float screenW = Screen.width / s, screenH = Screen.height / s; // the screen in this panel's scaled units
+        panelRect = new Rect((screenW - width) * 0.5f, screenH - height - 16f / s, width, height);
+        GameInput.RegisterUiRect(new Rect(panelRect.x * s, panelRect.y * s, panelRect.width * s, panelRect.height * s));
         DrawPanelBackground(panelRect);
         float x = panelRect.x + 12f, y = panelRect.y + 8f, w = width - 24f;
         GUI.Label(new Rect(x, y, w, 20f), $"{FactionNames.Name(building.id, faction)}  ·  {FactionNames.English(building.id)}", panelTitle);
@@ -435,7 +444,7 @@ public class SelectionController : MonoBehaviour
             GUI.color = Color.white;
             DrawIcon(new Rect(r.x + 6f, r.y + 8f, 30f, 30f), unit, !usable);
 
-            string cost = catalog.freeBuild ? "free (testing)" : GameEcs.CostText(catalog.UnitCost(unit));
+            string cost = catalog.freeBuild ? "free (testing)" : GameEcs.CostText(catalog.UnitCost(unit, tune));
             string state = !implemented ? "planned" : !allowed ? "off (Bot Config)" : cost;
             panelSmall.normal.textColor = usable ? Color.white : new Color(0.55f, 0.55f, 0.55f);
             panelSmall.fontStyle = FontStyle.Bold;
@@ -445,7 +454,7 @@ public class SelectionController : MonoBehaviour
             GUI.Label(new Rect(r.x + 42f, r.y + 24f, r.width - 46f, 16f), state, panelSmall);
 
             if (hover)
-                tooltip = $"{FactionNames.Name(unit, faction)} ({FactionNames.English(unit)})\n{cost}  ·  {catalog.UnitTime(unit):0.#} s" + (implemented ? "" : "\nNot in the game yet");
+                tooltip = $"{FactionNames.Name(unit, faction)} ({FactionNames.English(unit)})\n{cost}  ·  {catalog.UnitTime(unit, tune):0.#} s" + (implemented ? "" : "\nNot in the game yet");
             if (hover && usable && e.type == EventType.MouseDown && e.button == 0)
             {
                 Entity request = em.CreateEntity();
@@ -479,7 +488,7 @@ public class SelectionController : MonoBehaviour
                     GUI.DrawTexture(r, Texture2D.whiteTexture);
                     GUI.color = Color.white;
                 }
-                float time = math.max(0.01f, catalog.UnitTime(unit));
+                float time = math.max(0.01f, catalog.UnitTime(unit, tune));
                 DrawBar(new Rect(r.x, r.yMax + 2f, r.width, 4f), progress.progress / time);
             }
             bool hover = r.Contains(e.mousePosition);
@@ -488,7 +497,7 @@ public class SelectionController : MonoBehaviour
                 GUI.color = Color.white;
                 GUI.DrawTexture(new Rect(r.x, r.y, r.width, 2f), Texture2D.whiteTexture);
                 GUI.DrawTexture(new Rect(r.x, r.yMax - 2f, r.width, 2f), Texture2D.whiteTexture);
-                string cost = catalog.freeBuild ? "free (testing)" : GameEcs.CostText(catalog.UnitCost(unit));
+                string cost = catalog.freeBuild ? "free (testing)" : GameEcs.CostText(catalog.UnitCost(unit, tune));
                 tooltip = $"{FactionNames.Name(unit, faction)} ({FactionNames.English(unit)})\n{cost}"
                           + (current ? (progress.stalled ? "\nWaiting for resources" : "\nBuilding now") : "\nClick to remove");
             }
@@ -503,7 +512,7 @@ public class SelectionController : MonoBehaviour
         // Status.
         y += slot + 12f;
         string status = queued == 0 ? "Idle: click a unit to queue it."
-            : progress.stalled ? (rules.Allows(queueCopy[0]) ? $"Stalled: waiting for {GameEcs.CostText(catalog.UnitCost(queueCopy[0]))}" : "Stalled: switched off in Bot Config")
+            : progress.stalled ? (rules.Allows(queueCopy[0]) ? $"Stalled: waiting for {GameEcs.CostText(catalog.UnitCost(queueCopy[0], tune))}" : "Stalled: switched off in Bot Config")
             : $"Building {FactionNames.Name(queueCopy[0], faction)}";
         panelText.normal.textColor = progress.stalled && queued > 0 ? new Color(1f, 0.55f, 0.5f) : new Color(0.85f, 0.85f, 0.85f);
         GUI.Label(new Rect(x, y, w - 120f, 18f), status, panelText);

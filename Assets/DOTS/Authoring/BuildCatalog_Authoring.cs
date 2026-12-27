@@ -2,10 +2,71 @@ using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
 
+// One faction's differences from the shared numbers below: multipliers, 1 = the shared value.
+[System.Serializable]
+public class FactionTuningSettings
+{
+    public CombatFaction faction;
+    [Header("Mining bots")]
+    [Tooltip("Above 1 = shoots more slowly, so mines more slowly")]
+    public float minerFireInterval = 1f;
+    [Tooltip("Ore each miner carries per trip (fewer, bigger trips are a real advantage)")]
+    public float minerCargo = 1f;
+    public float minerTrainTime = 1f;
+    public float minerCost = 1f;
+    public float minerHealth = 1f;
+    [Header("Gatherers")]
+    public float gathererCapacity = 1f;
+    public float gathererTrainTime = 1f;
+    public float gathererCost = 1f;
+    [Header("Buildings (all, then per building on top)")]
+    public float buildTime = 1f;
+    public float buildingCost = 1f;
+    public float buildingHealth = 1f;
+    public float factoryCost = 1f;
+    public float storageCost = 1f;
+    public float refineryCost = 1f;
+    public float generatorCost = 1f;
+    public float relayCost = 1f;
+    public float relayBuildTime = 1f;
+    [Header("Power")]
+    [Tooltip("Generator output")]
+    public float generatorOutput = 1f;
+
+    public FactionTuning ToData() => new FactionTuning
+    {
+        faction = faction,
+        minerFireInterval = Clamp(minerFireInterval), minerCargo = Clamp(minerCargo), minerTrainTime = Clamp(minerTrainTime),
+        minerCost = Clamp(minerCost), minerHealth = Clamp(minerHealth),
+        gathererCapacity = Clamp(gathererCapacity), gathererTrainTime = Clamp(gathererTrainTime), gathererCost = Clamp(gathererCost),
+        buildTime = Clamp(buildTime), buildingCost = Clamp(buildingCost), buildingHealth = Clamp(buildingHealth),
+        factoryCost = Clamp(factoryCost), storageCost = Clamp(storageCost), refineryCost = Clamp(refineryCost),
+        generatorCost = Clamp(generatorCost), relayCost = Clamp(relayCost), relayBuildTime = Clamp(relayBuildTime),
+        generatorOutput = generatorOutput > 0f ? generatorOutput : 1f // 0 = an entry saved before this field existed
+    };
+
+    private static float Clamp(float v) => Mathf.Max(0.05f, v);
+}
+
 // Put one of these in the subscene (the AsteroidField object is a good place).
 // Holds build costs, timings and the building / bot prefabs for each faction.
 public class BuildCatalog_Authoring : MonoBehaviour
 {
+    [Header("Faction tuning")]
+    [Tooltip("Each faction's multipliers on the shared numbers below. A faction missing from the list uses the shared numbers as they are")]
+    public FactionTuningSettings[] factionTuning =
+    {
+        new FactionTuningSettings { faction = CombatFaction.Grix },
+        new FactionTuningSettings { faction = CombatFaction.Fernmark },
+        // Postibule: weak early (slower, fragile miners, careful builders), but bigger loads and a cheap grid.
+        new FactionTuningSettings
+        {
+            faction = CombatFaction.PostibuleSanctuary,
+            minerFireInterval = 1.15f, minerCargo = 1.2f, minerTrainTime = 1.3f, minerHealth = 0.8f,
+            buildTime = 1.1f, storageCost = 0.9f, generatorCost = 0.9f, relayCost = 0.8f, relayBuildTime = 0.75f
+        },
+    };
+
     [Header("Start")]
     [Tooltip("Resources the player starts with (each must fit the 200 of built-in storage)")]
     public ResourceCost startingResources = new ResourceCost { iron = 100, silicate = 40, copper = 30 };
@@ -87,9 +148,31 @@ public class BuildCatalog_Authoring : MonoBehaviour
     [Tooltip("Empty = Assets/Prefabs/Postibule Sanctuary/Rela - Relay Pylon.prefab")]
     public GameObject postibuleRelay;
 
+    [Header("Watchtower (Vakttorn / Wachturm / Strazarnica)")]
+    [Tooltip("First military building: radar and a light laser that shoots pirates in range")]
+    public ResourceCost watchtowerCost = new ResourceCost { iron = 60, copper = 30, silicate = 20 };
+    public float watchtowerBuildTime = 14f;
+    public float watchtowerRadius = 5f;
+    public float watchtowerHealth = 350f;
+    [Tooltip("Power it needs from a grid in range (Fernmark and Postibule; Grix towers have their own generators)")]
+    public float watchtowerPowerDraw = 25f;
+    [Tooltip("Laser reach")]
+    public float watchtowerRange = 70f;
+    [Tooltip("Seconds between shots")]
+    public float watchtowerFireInterval = 2.2f;
+    [Tooltip("Damage per beam (it hits instantly)")]
+    public float watchtowerDamage = 45f;
+    [Tooltip("Used by every faction until each has its own model. Empty = Assets/Prefabs/Placeholders/Watchtower.prefab " +
+             "(Tools > Spacey > Build Placeholder Watchtower makes it)")]
+    public GameObject watchtowerPrefab;
+
     [Header("Power tech")]
     [Tooltip("Multiplies generator and relay ranges. 1 = no upgrades; the tech tree will raise it")]
     [Min(0.1f)] public float powerRangeMultiplier = 1f;
+    [Tooltip("Power one finished generator supplies to its grid (a Vakttorn draws 25)")]
+    public float generatorOutput = 100f;
+    [Tooltip("Multiplies generator output. 1 = no upgrades; Kraftverk / Kraftwerk upgrades will raise it")]
+    [Min(0.1f)] public float powerOutputMultiplier = 1f;
 
     [Header("Worker bot")]
     public ResourceCost workerBotCost = new ResourceCost { iron = 8, copper = 2 };
@@ -165,6 +248,16 @@ class BuildCatalog_Baker : Baker<BuildCatalog_Authoring>
             relayHealth = math.max(1f, a.relayHealth),
             relayRange = math.max(1f, a.relayRange),
             powerRangeMultiplier = math.max(0.1f, a.powerRangeMultiplier),
+            generatorOutput = math.max(0f, a.generatorOutput),
+            watchtowerCost = a.watchtowerCost,
+            watchtowerBuildTime = math.max(0.1f, a.watchtowerBuildTime),
+            watchtowerRadius = math.max(1f, a.watchtowerRadius),
+            watchtowerHealth = math.max(1f, a.watchtowerHealth),
+            watchtowerPowerDraw = math.max(0f, a.watchtowerPowerDraw),
+            watchtowerRange = math.max(5f, a.watchtowerRange),
+            watchtowerFireInterval = math.max(0.05f, a.watchtowerFireInterval),
+            watchtowerDamage = math.max(0f, a.watchtowerDamage),
+            powerOutputMultiplier = math.max(0.1f, a.powerOutputMultiplier),
             workerBotCost = a.workerBotCost,
             workerBotTrainTime = math.max(0.1f, a.workerBotTrainTime),
             botSpeed = a.botSpeed,
@@ -186,6 +279,12 @@ class BuildCatalog_Baker : Baker<BuildCatalog_Authoring>
             gathererSpeedFactor = math.clamp(a.gathererSpeedFactor, 0.2f, 1.5f)
         });
 
+        DynamicBuffer<FactionTuning> tuning = AddBuffer<FactionTuning>(entity);
+        if (a.factionTuning != null)
+            foreach (FactionTuningSettings t in a.factionTuning)
+                if (t != null)
+                    tuning.Add(t.ToData());
+
         DynamicBuffer<FactionBuildingPrefab> buildings = AddBuffer<FactionBuildingPrefab>(entity);
         AddBuilding(buildings, BuildingId.WorkerFactory, CombatFaction.None, a.workerFactoryPrefab, "Assets/Prefabs/Worker Factory.prefab");
         AddBuilding(buildings, BuildingId.WorkerFactory, CombatFaction.Grix, a.grixWorkerFactory, "Assets/Prefabs/Grix/Tvornica - Worker Factory.prefab");
@@ -199,6 +298,7 @@ class BuildCatalog_Baker : Baker<BuildCatalog_Authoring>
         AddBuilding(buildings, BuildingId.Refinery, CombatFaction.Fernmark, a.fernmarkRefinery, "Assets/Prefabs/Fernmark/Raffinerie - Refinery.prefab");
         AddBuilding(buildings, BuildingId.Storage, CombatFaction.PostibuleSanctuary, a.postibuleStorage, "Assets/Prefabs/Postibule Sanctuary/Forrad - Storage Depot.prefab");
         AddBuilding(buildings, BuildingId.Refinery, CombatFaction.PostibuleSanctuary, a.postibuleRefinery, "Assets/Prefabs/Postibule Sanctuary/Raffinaderi - Refinery.prefab");
+        AddBuilding(buildings, BuildingId.Watchtower, CombatFaction.None, a.watchtowerPrefab, "Assets/Prefabs/Placeholders/Watchtower.prefab");
         // Power: no fallback (faction None), so factions without their own (the Grix) can't build them.
         AddBuilding(buildings, BuildingId.Generator, CombatFaction.Fernmark, a.fernmarkGenerator, "Assets/Prefabs/Fernmark/Kraftwerk - Power Generator.prefab");
         AddBuilding(buildings, BuildingId.Generator, CombatFaction.PostibuleSanctuary, a.postibuleGenerator, "Assets/Prefabs/Postibule Sanctuary/Kraftverk - Power Generator.prefab");

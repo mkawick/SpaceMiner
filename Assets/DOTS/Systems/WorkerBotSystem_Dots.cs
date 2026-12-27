@@ -53,6 +53,9 @@ public partial struct WorkerBotSystem_Dots : ISystem
         var looseOre = new NativeList<float3>(Allocator.Temp);
         bool oreLoaded = false;
         var ecb = new EntityCommandBuffer(Allocator.Temp);
+        NativeArray<FactionTuning> tunings = SystemAPI.TryGetSingletonBuffer<FactionTuning>(out DynamicBuffer<FactionTuning> tuningBuffer, true)
+            ? tuningBuffer.ToNativeArray(Allocator.Temp)
+            : new NativeArray<FactionTuning>(0, Allocator.Temp);
 
         for (int b = 0; b < bots.Length; b++)
         {
@@ -79,7 +82,10 @@ public partial struct WorkerBotSystem_Dots : ISystem
 
                 case BotState.Mining:
                 {
-                    if (Total(held) >= catalog.botCargoCapacity)
+                    float cargoLimit = SystemAPI.HasComponent<OreCollector>(entity) && SystemAPI.GetComponent<OreCollector>(entity).capacity > 0f
+                        ? SystemAPI.GetComponent<OreCollector>(entity).capacity
+                        : catalog.botCargoCapacity; // per bot, so faction tuning applies
+                    if (Total(held) >= cargoLimit)
                     {
                         bot.state = BotState.Returning;
                         break;
@@ -138,7 +144,8 @@ public partial struct WorkerBotSystem_Dots : ISystem
                         bot.fireTimer -= dt;
                         if (inPlace && bot.fireTimer <= 0f)
                         {
-                            bot.fireTimer = catalog.botFireInterval;
+                            CombatFaction botFaction = SystemAPI.HasComponent<Targetable>(entity) ? SystemAPI.GetComponent<Targetable>(entity).faction : CombatFaction.None;
+                            bot.fireTimer = catalog.botFireInterval * FactionTuning.Find(tunings, botFaction).minerFireInterval;
                             Entity request = ecb.CreateEntity();
                             ecb.AddComponent(request, new ProjectileRequest
                             {
@@ -241,6 +248,7 @@ public partial struct WorkerBotSystem_Dots : ISystem
 
         ecb.Playback(state.EntityManager);
         ecb.Dispose();
+        tunings.Dispose();
         asteroids.Dispose();
         looseOre.Dispose();
         bots.Dispose();
