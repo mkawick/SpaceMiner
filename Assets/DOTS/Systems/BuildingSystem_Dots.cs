@@ -162,7 +162,8 @@ public partial struct BuildingSystem_Dots : ISystem
                     range = catalog.watchtowerRange,
                     interval = catalog.watchtowerFireInterval,
                     damage = catalog.watchtowerDamage,
-                    muzzleHeight = 10.6f // the placeholder's turret head
+                    muzzle = em.HasComponent<TurretMount>(building) ? em.GetComponentData<TurretMount>(building).muzzle
+                                                                    : new float3(0f, 10.6f, 1f) // the placeholder's turret head
                 });
             if (usesPower)
             {

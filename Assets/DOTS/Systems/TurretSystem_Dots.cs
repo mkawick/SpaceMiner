@@ -81,7 +81,7 @@ public partial struct TurretSystem_Dots : ISystem
             Entity beam = ecb.CreateEntity();
             ecb.AddComponent(beam, new TurretBeam
             {
-                from = at + new float3(0f, turret.ValueRO.muzzleHeight * transform.ValueRO.Scale, 0f),
+                from = transform.ValueRO.TransformPoint(turret.ValueRO.muzzle),
                 to = places.ElementAt(best),
                 faction = building.ValueRO.faction,
                 age = 0f,

@@ -450,6 +450,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &6420620017620832459
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4795584814255119273}
+  m_Layer: 0
+  m_Name: FiringPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4795584814255119273
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6420620017620832459}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 10.6, z: 1.2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6672764734779582899}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6617619390193216514
 GameObject:
   m_ObjectHideFlags: 0
@@ -460,6 +491,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6672764734779582899}
   - component: {fileID: 5331421991970497804}
+  - component: {fileID: 451217183566940680}
   m_Layer: 0
   m_Name: Watchtower
   m_TagString: Untagged
@@ -488,6 +520,7 @@ Transform:
   - {fileID: 2316506237691805352}
   - {fileID: 3095062346041564459}
   - {fileID: 6138215854617789792}
+  - {fileID: 4795584814255119273}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &5331421991970497804
@@ -507,6 +540,19 @@ MonoBehaviour:
   drillSpeed: 720
   pistonTravel: 0.45
   pistonCyclesPerSecond: 0.6
+--- !u!114 &451217183566940680
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6617619390193216514}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0a1077ea74a8e446b42a673909a101f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TurretMount_Authoring
+  fallbackMuzzle: {x: 0, y: 10.6, z: 1}
 --- !u!1 &6669041871800210028
 GameObject:
   m_ObjectHideFlags: 0

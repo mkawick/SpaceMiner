@@ -26,9 +26,10 @@ public static class FactionPrefabBuilder
     private struct Item
     {
         public string model, prefab;
-        public bool ship, bot, mech, lamp, power;
-        public Item(string model, string prefab, bool ship = false, bool bot = false, bool mech = false, bool lamp = false, bool power = false)
-        { this.model = model; this.prefab = prefab; this.ship = ship; this.bot = bot; this.mech = mech; this.lamp = lamp; this.power = power; }
+        public bool ship, bot, mech, lamp, power, turret, cargo;
+        public Item(string model, string prefab, bool ship = false, bool bot = false, bool mech = false, bool lamp = false, bool power = false,
+                    bool turret = false, bool cargo = false)
+        { this.model = model; this.prefab = prefab; this.ship = ship; this.bot = bot; this.mech = mech; this.lamp = lamp; this.power = power; this.turret = turret; this.cargo = cargo; }
     }
 
     // Engine flames on bots: small, and full size at bot cruising speed.
@@ -44,6 +45,7 @@ public static class FactionPrefabBuilder
         new Item("Grix_VilinKonjic.fbx", "Vilin Konjic - Player Ship.prefab", ship: true),
         new Item("Grix_Tvornica.fbx", "Tvornica - Worker Factory.prefab"),
         new Item("Grix_Rafinerija.fbx", "Rafinerija - Refinery.prefab"),
+        new Item("Grix_Strazarnica.fbx", "Strazarnica - Watchtower.prefab", mech: true, turret: true),
     };
 
     private static readonly Item[] PostibuleItems =
@@ -55,6 +57,8 @@ public static class FactionPrefabBuilder
         new Item("Post_Kraftverk.fbx", "Kraftverk - Power Generator.prefab", mech: true, power: true),
         new Item("Post_Raffinaderi.fbx", "Raffinaderi - Refinery.prefab"),
         new Item("Post_Svala.fbx", "Svala - Player Ship.prefab", ship: true),
+        new Item("Post_Vakttorn.fbx", "Vakttorn - Watchtower.prefab", mech: true, lamp: true, turret: true),
+        new Item("Post_Barare.fbx", "Barare - Gatherer.prefab", bot: true, cargo: true),
     };
 
     // Fernmark (German): moving parts and blinking lights on every model.
@@ -67,6 +71,8 @@ public static class FactionPrefabBuilder
         new Item("Fern_Sperber.fbx", "Sperber - Player Ship.prefab", ship: true, mech: true),
         new Item("Fern_Kraftwerk.fbx", "Kraftwerk - Power Generator.prefab", mech: true, power: true),
         new Item("Fern_Strommast.fbx", "Strommast - Relay.prefab", lamp: true, power: true),
+        new Item("Fern_Wachturm.fbx", "Wachturm - Watchtower.prefab", mech: true, lamp: true, turret: true),
+        new Item("Fern_Sammler.fbx", "Sammler - Gatherer.prefab", bot: true, mech: true),
     };
 
     [MenuItem("Tools/Spacey/Build Fernmark Prefabs")]
@@ -118,6 +124,10 @@ public static class FactionPrefabBuilder
         Part(root.transform, "Lens", PrimitiveType.Cylinder, new Vector3(0f, 10.6f, 1f), new Vector3(0.45f, 0.4f, 0.45f), glow,
              Quaternion.Euler(90f, 0f, 0f));
         root.AddComponent<MechanicalParts_Authoring>();
+        GameObject muzzle = new GameObject("FiringPoint");
+        muzzle.transform.SetParent(root.transform, false);
+        muzzle.transform.localPosition = new Vector3(0f, 10.6f, 1.2f);
+        root.AddComponent<TurretMount_Authoring>();
 
         PrefabUtility.SaveAsPrefabAsset(root, WatchtowerPlaceholderPath);
         Object.DestroyImmediate(root);
@@ -177,6 +187,10 @@ public static class FactionPrefabBuilder
                     EnsurePowerLamp(prefabPath);
                 if (item.power)
                     EnsureComponent<PowerAnchor_Authoring>(prefabPath);
+                if (item.turret)
+                    EnsureComponent<TurretMount_Authoring>(prefabPath);
+                if (item.cargo)
+                    EnsureComponent<CargoLights_Authoring>(prefabPath);
                 kept++;
                 continue;
             }
@@ -200,6 +214,10 @@ public static class FactionPrefabBuilder
                 root.AddComponent<PowerLamp_Authoring>();
             if (item.power)
                 root.AddComponent<PowerAnchor_Authoring>();
+            if (item.turret)
+                root.AddComponent<TurretMount_Authoring>();
+            if (item.cargo)
+                root.AddComponent<CargoLights_Authoring>();
             PrefabUtility.SaveAsPrefabAsset(root, prefabPath); // overwriting keeps the asset ID
             Object.DestroyImmediate(root);
             created++;

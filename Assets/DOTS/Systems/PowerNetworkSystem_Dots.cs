@@ -157,6 +157,19 @@ public partial struct PowerNetworkSystem_Dots : ISystem
             Show(em, lamp.off, !connected[i]);
         }
 
+        // Other buildings with a status lamp (the Wachturm's searchlight): lit while finished and powered.
+        EntityQuery lampQuery = SystemAPI.QueryBuilder().WithAll<PowerLamp, Building>().WithNone<PowerNode>().Build();
+        NativeArray<Entity> lamped = lampQuery.ToEntityArray(Allocator.Temp);
+        for (int i = 0; i < lamped.Length; i++)
+        {
+            bool lit = em.GetComponentData<Building>(lamped[i]).IsComplete &&
+                       (!em.HasComponent<Powered>(lamped[i]) || em.GetComponentData<Powered>(lamped[i]).value);
+            PowerLamp lamp = em.GetComponentData<PowerLamp>(lamped[i]);
+            Show(em, lamp.on, lit);
+            Show(em, lamp.off, !lit);
+        }
+        lamped.Dispose();
+
         nodes.Dispose();
         nodeBuildings.Dispose();
         nodePlaces.Dispose();

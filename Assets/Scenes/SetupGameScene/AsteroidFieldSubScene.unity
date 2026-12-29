@@ -384,8 +384,12 @@ MonoBehaviour:
   watchtowerHealth: 350
   watchtowerPowerDraw: 25
   watchtowerRange: 70
-  watchtowerFireInterval: 0.8
+  watchtowerFireInterval: 2.2
+  watchtowerDamage: 45
   watchtowerPrefab: {fileID: 0}
+  fernmarkWatchtower: {fileID: 4949509120320586269, guid: ec9c6d8c7d72db748bf16c61e1a892a6, type: 3}
+  postibuleWatchtower: {fileID: 0}
+  grixWatchtower: {fileID: 0}
   powerRangeMultiplier: 1
   generatorOutput: 100
   powerOutputMultiplier: 1
@@ -427,6 +431,8 @@ MonoBehaviour:
   gathererSpeedFactor: 0.8
   gathererPrefab: {fileID: 0}
   grixGatherer: {fileID: 0}
+  fernmarkGatherer: {fileID: 3425906802685164049, guid: 938870416ef3aac4d931d73a5049b400, type: 3}
+  postibuleGatherer: {fileID: 0}
 --- !u!114 &514786758
 MonoBehaviour:
   m_ObjectHideFlags: 0

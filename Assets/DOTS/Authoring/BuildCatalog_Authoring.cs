@@ -165,6 +165,12 @@ public class BuildCatalog_Authoring : MonoBehaviour
     [Tooltip("Used by every faction until each has its own model. Empty = Assets/Prefabs/Placeholders/Watchtower.prefab " +
              "(Tools > Spacey > Build Placeholder Watchtower makes it)")]
     public GameObject watchtowerPrefab;
+    [Tooltip("Empty = Assets/Prefabs/Fernmark/Wachturm - Watchtower.prefab")]
+    public GameObject fernmarkWatchtower;
+    [Tooltip("Empty = Assets/Prefabs/Postibule Sanctuary/Vakttorn - Watchtower.prefab")]
+    public GameObject postibuleWatchtower;
+    [Tooltip("Empty = Assets/Prefabs/Grix/Strazarnica - Watchtower.prefab")]
+    public GameObject grixWatchtower;
 
     [Header("Power tech")]
     [Tooltip("Multiplies generator and relay ranges. 1 = no upgrades; the tech tree will raise it")]
@@ -214,6 +220,10 @@ public class BuildCatalog_Authoring : MonoBehaviour
     public GameObject gathererPrefab;
     [Tooltip("Empty = Assets/Prefabs/Grix/Prijevoznik - Transport.prefab")]
     public GameObject grixGatherer;
+    [Tooltip("Empty = Assets/Prefabs/Fernmark/Sammler - Gatherer.prefab")]
+    public GameObject fernmarkGatherer;
+    [Tooltip("Empty = Assets/Prefabs/Postibule Sanctuary/Barare - Gatherer.prefab")]
+    public GameObject postibuleGatherer;
 }
 
 class BuildCatalog_Baker : Baker<BuildCatalog_Authoring>
@@ -303,6 +313,9 @@ class BuildCatalog_Baker : Baker<BuildCatalog_Authoring>
         AddBuilding(buildings, BuildingId.Generator, CombatFaction.Fernmark, a.fernmarkGenerator, "Assets/Prefabs/Fernmark/Kraftwerk - Power Generator.prefab");
         AddBuilding(buildings, BuildingId.Generator, CombatFaction.PostibuleSanctuary, a.postibuleGenerator, "Assets/Prefabs/Postibule Sanctuary/Kraftverk - Power Generator.prefab");
         AddBuilding(buildings, BuildingId.Relay, CombatFaction.Fernmark, a.fernmarkRelay, "Assets/Prefabs/Fernmark/Strommast - Relay.prefab");
+        AddBuilding(buildings, BuildingId.Watchtower, CombatFaction.Fernmark, a.fernmarkWatchtower, "Assets/Prefabs/Fernmark/Wachturm - Watchtower.prefab");
+        AddBuilding(buildings, BuildingId.Watchtower, CombatFaction.PostibuleSanctuary, a.postibuleWatchtower, "Assets/Prefabs/Postibule Sanctuary/Vakttorn - Watchtower.prefab");
+        AddBuilding(buildings, BuildingId.Watchtower, CombatFaction.Grix, a.grixWatchtower, "Assets/Prefabs/Grix/Strazarnica - Watchtower.prefab");
         AddBuilding(buildings, BuildingId.Relay, CombatFaction.PostibuleSanctuary, a.postibuleRelay, "Assets/Prefabs/Postibule Sanctuary/Rela - Relay Pylon.prefab");
 
         DynamicBuffer<FactionUnitPrefab> units = AddBuffer<FactionUnitPrefab>(entity);
@@ -310,6 +323,8 @@ class BuildCatalog_Baker : Baker<BuildCatalog_Authoring>
         AddUnit(units, UnitId.WorkerBot, CombatFaction.Fernmark, a.fernmarkWorkerBot, "Assets/Prefabs/Fernmark/Schurfer - Mining Bot.prefab");
         AddUnit(units, UnitId.WorkerBot, CombatFaction.PostibuleSanctuary, a.postibuleWorkerBot, "Assets/Prefabs/Postibule Sanctuary/Gravare - Mining Bot.prefab");
         AddUnit(units, UnitId.Gatherer, CombatFaction.Grix, a.grixGatherer, "Assets/Prefabs/Grix/Prijevoznik - Transport.prefab");
+        AddUnit(units, UnitId.Gatherer, CombatFaction.Fernmark, a.fernmarkGatherer, "Assets/Prefabs/Fernmark/Sammler - Gatherer.prefab");
+        AddUnit(units, UnitId.Gatherer, CombatFaction.PostibuleSanctuary, a.postibuleGatherer, "Assets/Prefabs/Postibule Sanctuary/Barare - Gatherer.prefab");
 
         GameObject bot = Resolve(a.workerBotPrefab, "Assets/Prefabs/Worker Bot.prefab");
         GameObject gatherer = Resolve(a.gathererPrefab, "Assets/Prefabs/Grix/Prijevoznik - Transport.prefab");

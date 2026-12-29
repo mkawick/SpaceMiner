@@ -260,7 +260,13 @@ public struct Turret : IComponentData
     public float interval;
     public float timer;
     public float damage;
-    public float muzzleHeight; // where the beam leaves the tower
+    public float3 muzzle;      // where the beam leaves the tower, in the building's own space
+}
+
+// Where a turret building's shot leaves it, baked from the model's FiringPoint (TurretMount_Authoring).
+public struct TurretMount : IComponentData
+{
+    public float3 muzzle;
 }
 
 // One shot of a turret's beam, drawn by TurretBeams for a moment (TurretSystem ages and removes it).
@@ -362,6 +368,19 @@ public struct WorkerBotPrefab : IComponentData
 // A gatherer bot (it also has a WorkerBot, so it can be selected and ordered like a miner).
 // Serving: it stays near the miners around its post, and they unload into it. Hauling: full (or under fire),
 // it flies to the nearest drop-off, unloads, and goes back. Right-click an asteroid or a spot to move its post.
+// Cargo-hold indicator lights (the Bärare's storage cells), front to back. CargoLightSystem shows "on" for the
+// first N lights and "off" for the rest, N rising with how full the hold is.
+[InternalBufferCapacity(8)]
+public struct CargoLight : IBufferElementData
+{
+    public Entity on, off;
+}
+
+public struct CargoLightsShown : IComponentData
+{
+    public int lit; // how many are on right now; -1 = not set up yet
+}
+
 public struct Gatherer : IComponentData
 {
     public bool hauling;
