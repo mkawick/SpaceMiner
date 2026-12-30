@@ -48,6 +48,35 @@ public class FactionTuningSettings
     private static float Clamp(float v) => Mathf.Max(0.05f, v);
 }
 
+// One faction's way of repairing its buildings (see RepairMethod). Rates are health per second.
+[System.Serializable]
+public class RepairSettings
+{
+    public CombatFaction faction;
+    public RepairMethod method;
+    [Tooltip("Health per second, before repair upgrades and bought boosts")]
+    public float rate = 5f;
+    [Tooltip("Each repair upgrade level adds this fraction of the rate (0.25 = +25% per level)")]
+    public float perUpgradeLevel = 0.25f;
+    [Tooltip("Seconds after the last hit before repair starts")]
+    public float delayAfterHit = 5f;
+    [Tooltip("Crew only: resources used per 100 health mended")]
+    public ResourceCost costPer100Health;
+    [Tooltip("Power Restore only: extra power drawn from the grid while repairing")]
+    public float powerDraw;
+
+    public RepairRule ToData() => new RepairRule
+    {
+        faction = faction,
+        method = method,
+        rate = Mathf.Max(0f, rate),
+        perLevel = Mathf.Max(0f, perUpgradeLevel),
+        delay = Mathf.Max(0f, delayAfterHit),
+        costPer100 = costPer100Health,
+        powerDraw = Mathf.Max(0f, powerDraw)
+    };
+}
+
 // Put one of these in the subscene (the AsteroidField object is a good place).
 // Holds build costs, timings and the building / bot prefabs for each faction.
 public class BuildCatalog_Authoring : MonoBehaviour
@@ -64,6 +93,24 @@ public class BuildCatalog_Authoring : MonoBehaviour
             faction = CombatFaction.PostibuleSanctuary,
             minerFireInterval = 1.15f, minerCargo = 1.2f, minerTrainTime = 1.3f, minerHealth = 0.8f,
             buildTime = 1.1f, storageCost = 0.9f, generatorCost = 0.9f, relayCost = 0.8f, relayBuildTime = 0.75f
+        },
+    };
+
+    [Header("Repair")]
+    [Tooltip("How each faction repairs damaged buildings. A faction missing from the list doesn't repair. " +
+             "Bought repair boosts (+10% each) are not set here: players buy them in game")]
+    public RepairSettings[] repair =
+    {
+        new RepairSettings { faction = CombatFaction.Grix, method = RepairMethod.Regrow, rate = 2f, perUpgradeLevel = 0.25f, delayAfterHit = 8f },
+        new RepairSettings
+        {
+            faction = CombatFaction.Fernmark, method = RepairMethod.Crew, rate = 12f, perUpgradeLevel = 0.25f, delayAfterHit = 4f,
+            costPer100Health = new ResourceCost { iron = 10, copper = 4 }
+        },
+        new RepairSettings
+        {
+            faction = CombatFaction.PostibuleSanctuary, method = RepairMethod.PowerRestore, rate = 6f, perUpgradeLevel = 0.25f,
+            delayAfterHit = 5f, powerDraw = 30f
         },
     };
 
@@ -294,6 +341,16 @@ class BuildCatalog_Baker : Baker<BuildCatalog_Authoring>
             foreach (FactionTuningSettings t in a.factionTuning)
                 if (t != null)
                     tuning.Add(t.ToData());
+
+        DynamicBuffer<RepairRule> repairRules = AddBuffer<RepairRule>(entity);
+        DynamicBuffer<RepairProgress> repairProgress = AddBuffer<RepairProgress>(entity);
+        if (a.repair != null)
+            foreach (RepairSettings r in a.repair)
+                if (r != null)
+                {
+                    repairRules.Add(r.ToData());
+                    repairProgress.Add(new RepairProgress { faction = r.faction });
+                }
 
         DynamicBuffer<FactionBuildingPrefab> buildings = AddBuffer<FactionBuildingPrefab>(entity);
         AddBuilding(buildings, BuildingId.WorkerFactory, CombatFaction.None, a.workerFactoryPrefab, "Assets/Prefabs/Worker Factory.prefab");

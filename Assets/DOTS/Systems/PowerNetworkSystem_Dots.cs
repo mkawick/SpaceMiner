@@ -92,8 +92,9 @@ public partial struct PowerNetworkSystem_Dots : ISystem
             left[i] = supply[i];
 
         // Buildings: covered by a connected node, and served from that grid's supply in turn.
-        foreach (var (powered, building, transform) in
-                 SystemAPI.Query<RefRW<Powered>, RefRO<Building>, RefRO<LocalTransform>>())
+        ComponentLookup<Repair> repairs = SystemAPI.GetComponentLookup<Repair>();
+        foreach (var (powered, building, transform, entity) in
+                 SystemAPI.Query<RefRW<Powered>, RefRO<Building>, RefRO<LocalTransform>>().WithEntityAccess())
         {
             int g = -1;
             for (int i = 0; i < n && g < 0; i++)
@@ -109,6 +110,22 @@ public partial struct PowerNetworkSystem_Dots : ISystem
                 on = left[g] >= draw;
                 if (on)
                     left[g] -= draw;
+            }
+            // Power repairs (Postibule) ask for extra power on top; without spare power the repair waits,
+            // but the building itself stays on.
+            if (repairs.HasComponent(entity))
+            {
+                Repair repair = repairs[entity];
+                bool granted = false;
+                if (on && g >= 0 && repair.wantsPower > 0f)
+                {
+                    demand[g] += repair.wantsPower;
+                    granted = left[g] >= repair.wantsPower;
+                    if (granted)
+                        left[g] -= repair.wantsPower;
+                }
+                repair.powerGranted = granted;
+                repairs[entity] = repair;
             }
             powered.ValueRW = new Powered
             {

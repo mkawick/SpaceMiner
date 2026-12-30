@@ -289,6 +289,20 @@ public class SelectionController : MonoBehaviour
         }
 
         DrawPanel(em);
+        InfoPanel.Draw(em, selected, out UnitId? selectAll);
+        if (selectAll.HasValue)
+            SelectAllOfKind(em, selectAll.Value);
+    }
+
+    // The info panel's "Select all" button: every mining bot, or every gatherer.
+    private void SelectAllOfKind(EntityManager em, UnitId unit)
+    {
+        selected.Clear();
+        NativeArray<Entity> bots = GameEcs.BotQuery.ToEntityArray(Allocator.Temp);
+        foreach (Entity bot in bots)
+            if (em.HasComponent<Selectable>(bot) && em.HasComponent<Gatherer>(bot) == (unit == UnitId.Gatherer))
+                selected.Add(bot);
+        bots.Dispose();
     }
 
     private void DrawPanel(EntityManager em)
