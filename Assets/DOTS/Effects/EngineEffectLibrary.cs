@@ -5,7 +5,7 @@ using UnityEngine;
 // Game-wide list of engine flame prefabs, looked up at runtime by style and colour.
 // Lives at Assets/Settings/EngineEffectLibrary.asset (Tools > Spacey > Engine Effect Library);
 // "Refresh from pack" fills it from the SimpleSpaceshipEngineEffects prefabs. Add your own
-// flames with style 7 and up. Baked into the subscene by GameLibrary_Authoring.
+// flames with style 7 and up. Baked into the subscene by GameSetup_Authoring.
 [CreateAssetMenu(menuName = "Spacey/Engine Effect Library", fileName = "EngineEffectLibrary")]
 public class EngineEffectLibrary : ScriptableObject
 {

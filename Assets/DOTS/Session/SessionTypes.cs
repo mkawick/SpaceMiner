@@ -9,7 +9,7 @@ public struct JoinRequest : IComponentData
     public int shipType;
 }
 
-// A ship prefab the game can spawn, in the order listed on GameLibrary_Authoring.
+// A ship prefab the game can spawn, in the order listed in the Game Setup asset.
 public struct ShipPrefab : IBufferElementData
 {
     public FixedString64Bytes name;

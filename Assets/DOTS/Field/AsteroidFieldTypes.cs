@@ -62,7 +62,7 @@ public struct AsteroidResource : IComponentData
     public float amount; // ore pieces left to knock out; the asteroid breaks up at 0
 }
 
-// Global mining settings, baked from AsteroidField_Authoring.
+// Global mining settings, baked from the Game Setup asset.
 public struct MiningConfig : IComponentData
 {
     public float oreDropChance;     // chance per hit that a piece of ore pops out

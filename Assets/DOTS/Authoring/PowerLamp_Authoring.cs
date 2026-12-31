@@ -1,8 +1,8 @@
 using Unity.Entities;
 using UnityEngine;
 
-// Put this on a relay's root. It finds the model's status lamp, two parts in the same place:
-//   Lamp_On   shown while the relay is connected to a generator (directly or through other relays)
+// Put this on a power pole's root. It finds the model's status lamp, two parts in the same place:
+//   Lamp_On   shown while the power pole is connected to a generator (directly or through other power poles)
 //   Lamp_Off  shown while it isn't
 // PowerNetworkSystem switches between them.
 public class PowerLamp_Authoring : MonoBehaviour

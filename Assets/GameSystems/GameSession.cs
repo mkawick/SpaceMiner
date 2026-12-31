@@ -130,7 +130,7 @@ public class GameSession : MonoBehaviour
                 }
                 else if (Time.time - stageStarted > joinTimeout)
                 {
-                    Debug.LogError("GameSession: the player's ship never arrived. Is a ship prefab listed in GameLibrary_Authoring's Ship Types?");
+                    Debug.LogError("GameSession: the player's ship never arrived. Is a ship prefab listed in Ship Types (Tools > Spacey > Game Setup)?");
                     GoTo(Stage.Failed, "Couldn't launch a ship");
                 }
                 break;

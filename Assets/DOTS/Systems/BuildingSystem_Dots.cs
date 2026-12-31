@@ -60,7 +60,7 @@ public partial struct BuildingSystem_Dots : ISystem
             return;
 
         // A refinery needs a finished storage depot of the same faction first.
-        // A relay needs a finished power generator.
+        // A power pole needs a finished power generator.
         bool hasStorage = false, hasGenerator = false;
         foreach (RefRO<Building> b in SystemAPI.Query<RefRO<Building>>())
         {
@@ -92,9 +92,9 @@ public partial struct BuildingSystem_Dots : ISystem
                 UnityEngine.Debug.Log(faction + " ships make their own power; they don't build " + request.id + ".");
                 continue;
             }
-            if (request.id == BuildingId.Relay && !hasGenerator)
+            if (request.id == BuildingId.PowerPole && !hasGenerator)
             {
-                UnityEngine.Debug.Log("A relay needs a finished power generator first.");
+                UnityEngine.Debug.Log("A power pole needs a finished power generator first.");
                 continue;
             }
 
@@ -111,7 +111,7 @@ public partial struct BuildingSystem_Dots : ISystem
             Entity prefab = FindPrefab(em, catalogEntity, request.id, faction);
             if (prefab == Entity.Null)
             {
-                UnityEngine.Debug.LogWarning("No prefab for " + request.id + "; add one to BuildCatalog_Authoring.");
+                UnityEngine.Debug.LogWarning("No prefab for " + request.id + "; add one to the Build Catalog (Tools > Spacey > Game Setup).");
                 continue;
             }
 
@@ -342,7 +342,7 @@ public partial struct BuildingSystem_Dots : ISystem
             Entity unitPrefab = FindUnitPrefab(em, catalogEntity, unit, building.faction, fallback);
             if (unitPrefab == Entity.Null)
             {
-                UnityEngine.Debug.LogWarning("No " + unit + " prefab; add one to BuildCatalog_Authoring.");
+                UnityEngine.Debug.LogWarning("No " + unit + " prefab; add one to the Build Catalog (Tools > Spacey > Game Setup).");
                 continue;
             }
             TrainQueue queue = em.GetComponentData<TrainQueue>(factory);

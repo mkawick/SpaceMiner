@@ -58,7 +58,7 @@ public partial struct PropulsionSystem_Dots : ISystem
         {
             if (!warnedNoLibrary)
             {
-                UnityEngine.Debug.LogWarning("Propulsion: add GameLibrary_Authoring to the subscene to get engine flames.");
+                UnityEngine.Debug.LogWarning("Propulsion: no engine flames baked; check Engine Effects in Tools > Spacey > Game Setup.");
                 warnedNoLibrary = true;
             }
             pending.Dispose();

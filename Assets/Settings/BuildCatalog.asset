@@ -1,0 +1,260 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 66c912230a2144444b4dd28050296bb1, type: 3}
+  m_Name: BuildCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::BuildCatalogSettings
+  factionTuning:
+  - faction: 1
+    minerFireInterval: 1
+    minerCargo: 1
+    minerTrainTime: 1
+    minerCost: 1
+    minerHealth: 1
+    gathererCapacity: 1
+    gathererTrainTime: 1
+    gathererCost: 1
+    buildTime: 1
+    buildingCost: 1
+    buildingHealth: 1
+    factoryCost: 1
+    storageCost: 1
+    refineryCost: 1
+    generatorCost: 1
+    relayCost: 1
+    relayBuildTime: 1
+    generatorOutput: 1
+  - faction: 4
+    minerFireInterval: 1
+    minerCargo: 1
+    minerTrainTime: 1
+    minerCost: 1
+    minerHealth: 1
+    gathererCapacity: 1
+    gathererTrainTime: 1
+    gathererCost: 1
+    buildTime: 1
+    buildingCost: 1
+    buildingHealth: 1
+    factoryCost: 1
+    storageCost: 1
+    refineryCost: 1
+    generatorCost: 1
+    relayCost: 1
+    relayBuildTime: 1
+    generatorOutput: 1
+  - faction: 2
+    minerFireInterval: 1.15
+    minerCargo: 1.2
+    minerTrainTime: 1.3
+    minerCost: 1
+    minerHealth: 0.8
+    gathererCapacity: 1
+    gathererTrainTime: 1
+    gathererCost: 1
+    buildTime: 1.1
+    buildingCost: 1
+    buildingHealth: 1
+    factoryCost: 1
+    storageCost: 0.9
+    refineryCost: 1
+    generatorCost: 0.9
+    relayCost: 0.8
+    relayBuildTime: 0.75
+    generatorOutput: 1
+  repair:
+  - faction: 1
+    method: 0
+    rate: 2
+    perUpgradeLevel: 0.25
+    delayAfterHit: 8
+    costPer100Health:
+      iron: 0
+      copper: 0
+      silicate: 0
+      ice: 0
+      carbon: 0
+      gold: 0
+      fermite: 0
+    powerDraw: 0
+  - faction: 4
+    method: 1
+    rate: 12
+    perUpgradeLevel: 0.25
+    delayAfterHit: 4
+    costPer100Health:
+      iron: 10
+      copper: 4
+      silicate: 0
+      ice: 0
+      carbon: 0
+      gold: 0
+      fermite: 0
+    powerDraw: 0
+  - faction: 2
+    method: 2
+    rate: 6
+    perUpgradeLevel: 0.25
+    delayAfterHit: 5
+    costPer100Health:
+      iron: 0
+      copper: 0
+      silicate: 0
+      ice: 0
+      carbon: 0
+      gold: 0
+      fermite: 0
+    powerDraw: 30
+  startingResources:
+    iron: 100
+    copper: 30
+    silicate: 40
+    ice: 0
+    carbon: 0
+    gold: 0
+    fermite: 0
+  placementRange: 60
+  freeBuild: 1
+  workerFactoryCost:
+    iron: 60
+    copper: 20
+    silicate: 40
+    ice: 0
+    carbon: 0
+    gold: 0
+    fermite: 0
+  workerFactoryBuildTime: 15
+  workerFactoryRadius: 10
+  workerFactoryHealth: 500
+  workerFactoryPrefab: {fileID: 3589572839203520836, guid: 3b117bb265e6a8640a1c7e7b7c627902, type: 3}
+  grixWorkerFactory: {fileID: 5142868828862878338, guid: 45b2cf411711e7540b5891a39370d0f3, type: 3}
+  fernmarkWorkerFactory: {fileID: 7564680319383017926, guid: 37c13b67a1b31b04faf3b1dd09ea6947, type: 3}
+  postibuleWorkerFactory: {fileID: 7466815815044705455, guid: 3bb49d0767dbf9448aaac8f262bb1447, type: 3}
+  storageCost:
+    iron: 80
+    copper: 0
+    silicate: 60
+    ice: 0
+    carbon: 30
+    gold: 0
+    fermite: 0
+  storageBuildTime: 12
+  storageRadius: 8
+  storageHealth: 400
+  storagePrefab: {fileID: 0}
+  grixStorage: {fileID: 6746632182741126497, guid: 220a8acaafe9bda42a51ac123069a179, type: 3}
+  fernmarkStorage: {fileID: 2652881688574032860, guid: 3eea4b50cfc25ed47a208b5bf5de4c5c, type: 3}
+  postibuleStorage: {fileID: 8773983536925108582, guid: 52c405c7c587f264bb74cf3514c1335b, type: 3}
+  refineryCost:
+    iron: 100
+    copper: 0
+    silicate: 50
+    ice: 0
+    carbon: 30
+    gold: 0
+    fermite: 0
+  refineryBuildTime: 15
+  refineryRadius: 10
+  refineryHealth: 450
+  refineryPrefab: {fileID: 5451083237377944234, guid: 244174c33aed9664b8b160112839ea31, type: 3}
+  grixRefinery: {fileID: 4068839829431175992, guid: 2ad3f779870288d46a67f82b07ffa1b6, type: 3}
+  fernmarkRefinery: {fileID: 5451083237377944234, guid: 244174c33aed9664b8b160112839ea31, type: 3}
+  postibuleRefinery: {fileID: 8215659678039399589, guid: 055204867090fb347838941dcd855a60, type: 3}
+  generatorCost:
+    iron: 120
+    copper: 60
+    silicate: 40
+    ice: 0
+    carbon: 0
+    gold: 0
+    fermite: 0
+  generatorBuildTime: 20
+  generatorRadius: 10
+  generatorHealth: 500
+  generatorRange: 40
+  fernmarkGenerator: {fileID: 1304941314389502805, guid: f82fa96ded0544f4284027b8cd1909d1, type: 3}
+  postibuleGenerator: {fileID: 8754544077419691702, guid: 956ec4c892f5566428f9bdbc21e53dd5, type: 3}
+  relayCost:
+    iron: 30
+    copper: 20
+    silicate: 0
+    ice: 0
+    carbon: 0
+    gold: 0
+    fermite: 0
+  relayBuildTime: 8
+  relayRadius: 4
+  relayHealth: 150
+  relayRange: 40
+  fernmarkRelay: {fileID: 4119979873888983699, guid: 2c78309dded2ed44e8d96960cb96e500, type: 3}
+  postibuleRelay: {fileID: 1961115746457768912, guid: 9b0e7768941cca74fa751a935c2f406b, type: 3}
+  watchtowerCost:
+    iron: 60
+    copper: 30
+    silicate: 20
+    ice: 0
+    carbon: 0
+    gold: 0
+    fermite: 0
+  watchtowerBuildTime: 14
+  watchtowerRadius: 5
+  watchtowerHealth: 350
+  watchtowerPowerDraw: 25
+  watchtowerRange: 70
+  watchtowerFireInterval: 2.2
+  watchtowerDamage: 45
+  watchtowerPrefab: {fileID: 0}
+  fernmarkWatchtower: {fileID: 4949509120320586269, guid: ec9c6d8c7d72db748bf16c61e1a892a6, type: 3}
+  postibuleWatchtower: {fileID: 0}
+  grixWatchtower: {fileID: 0}
+  powerRangeMultiplier: 1
+  generatorOutput: 100
+  powerOutputMultiplier: 1
+  workerBotCost:
+    iron: 8
+    copper: 2
+    silicate: 0
+    ice: 0
+    carbon: 0
+    gold: 0
+    fermite: 0
+  workerBotTrainTime: 7
+  botScale: 1
+  workerBotPrefab: {fileID: 1713916825385834004, guid: b292fae9ab12dbb44b770540a58f2263, type: 3}
+  grixWorkerBot: {fileID: 4735338003155131008, guid: 96fb9ae4da655e841a1cb9b40ed258aa, type: 3}
+  fernmarkWorkerBot: {fileID: 3237955558133470172, guid: 2699c76ae2e30cc48b5f08cf47db60e7, type: 3}
+  postibuleWorkerBot: {fileID: 409602234027390546, guid: 4e4f65052096b9c45acaac203304049a, type: 3}
+  botSpeed: 14
+  botTurnSpeedDegrees: 240
+  botCargoCapacity: 10
+  botCollectorRadius: 8
+  botMiningStandOff: 5
+  botGatherRadius: 30
+  botFireInterval: 0.6
+  botProjectileSpeed: 45
+  botSelectRadius: 2.5
+  botHealth: 40
+  gathererCost:
+    iron: 20
+    copper: 8
+    silicate: 0
+    ice: 0
+    carbon: 0
+    gold: 0
+    fermite: 0
+  gathererTrainTime: 10
+  gathererCapacity: 60
+  gathererReach: 90
+  gathererSpeedFactor: 0.8
+  gathererPrefab: {fileID: 0}
+  grixGatherer: {fileID: 0}
+  fernmarkGatherer: {fileID: 3425906802685164049, guid: 938870416ef3aac4d931d73a5049b400, type: 3}
+  postibuleGatherer: {fileID: 0}

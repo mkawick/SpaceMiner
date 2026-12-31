@@ -2,8 +2,8 @@ using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
 
-// Put this on a generator's or relay's root. It bakes where power arcs attach: the model's "LinkPoint"
-// (the top of a pylon, a relay's hub, a power plant's coil). Without one it uses Fallback Height.
+// Put this on a generator's or power pole's root. It bakes where power arcs attach: the model's "LinkPoint"
+// (the top of a pylon, a power pole's hub, a power plant's coil). Without one it uses Fallback Height.
 public class PowerAnchor_Authoring : MonoBehaviour
 {
     [Tooltip("Used when the model has no LinkPoint: height above the building's origin")]

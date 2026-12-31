@@ -50,7 +50,7 @@ public partial struct AsteroidFieldSpawnSystem_Dots : ISystem
             em.GetBuffer<AsteroidVisualPrefab>(configEntity).ToNativeArray(Allocator.Temp);
         if (prefabs.Length == 0)
         {
-            UnityEngine.Debug.LogError("Asteroid field: no asteroid prefabs assigned on AsteroidField_Authoring.");
+            UnityEngine.Debug.LogError("Asteroid field: no asteroid prefabs in the Game Setup (Tools > Spacey > Game Setup).");
             em.AddComponentData(configEntity, new AsteroidFieldReady());
             return;
         }

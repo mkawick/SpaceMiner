@@ -6,9 +6,9 @@ using Unity.Transforms;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-// Draws the power grid: an arc from every connected relay to whatever powers it (a generator or another
-// relay), between their LinkPoints. Fernmark: crackling lightning. Postibule: a flowing aurora ribbon.
-// Arcs appear and vanish with the relay lamps. Now and then a few sparks (Fernmark) or a pinch of confetti
+// Draws the power grid: an arc from every connected power pole to whatever powers it (a generator or another
+// power pole), between their LinkPoints. Fernmark: crackling lightning. Postibule: a flowing aurora ribbon.
+// Arcs appear and vanish with the power pole lamps. Now and then a few sparks (Fernmark) or a pinch of confetti
 // (Postibule) pop off an arc. Attaches itself when play starts; to keep Inspector changes, add this component
 // to an object in the scene yourself.
 public class PowerArcs : MonoBehaviour

@@ -209,7 +209,7 @@ public static class InfoPanel
             if (repairDraw > 0f) draw += $" (+{repairDraw:0} repairing)";
             string text = p.value
                 ? $"On the grid{draw} · load {p.gridDemand:0} / {p.gridSupply:0}"
-                : p.gridSupply > 0f ? $"Not enough power{draw} · load {p.gridDemand:0} / {p.gridSupply:0}" : "No power: build a relay or generator nearby";
+                : p.gridSupply > 0f ? $"Not enough power{draw} · load {p.gridDemand:0} / {p.gridSupply:0}" : "No power: build a power pole or generator nearby";
             StateLine(text, p.value ? GoodDot : WarnColour);
         }
         else if (b.faction == CombatFaction.Grix)

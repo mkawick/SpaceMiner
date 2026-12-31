@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Which pirate parties can appear, and when. Lives at Assets/Settings/Pirates/PirateRoster.asset
-// (Tools > Spacey > Pirate Roster). Baked by GameLibrary_Authoring.
+// (Tools > Spacey > Pirate Roster). Baked by GameSetup_Authoring.
 [CreateAssetMenu(menuName = "Spacey/Pirate Roster", fileName = "PirateRoster")]
 public class PirateRoster : ScriptableObject
 {

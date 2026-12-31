@@ -5,13 +5,13 @@ using Unity.Rendering;
 using Unity.Transforms;
 
 // The power grid (Fernmark and Postibule). Every frame:
-//   - each generator and relay gets its range from the Build Catalog (times the tech multiplier)
-//   - finished generators are connected; a finished relay is connected if a connected generator or
-//     relay of the same faction has it in range (so relays chain outwards from a generator)
+//   - each generator and power pole gets its range from the Build Catalog (times the tech multiplier)
+//   - finished generators are connected; a finished power pole is connected if a connected generator or
+//     power pole of the same faction has it in range (so power poles chain outwards from a generator)
 //   - connected nodes that reach each other form one grid; its supply = its finished generators' output
-//   - every building of a power-using faction is Powered if a connected generator or relay reaches it and,
+//   - every building of a power-using faction is Powered if a connected generator or power pole reaches it and,
 //     when it draws power, its grid still has enough left (first come, first served)
-//   - relay lamps show Lamp_On while connected, Lamp_Off otherwise
+//   - power pole lamps show Lamp_On while connected, Lamp_Off otherwise
 [UpdateAfter(typeof(BuildingSystem_Dots))]
 public partial struct PowerNetworkSystem_Dots : ISystem
 {
@@ -33,7 +33,7 @@ public partial struct PowerNetworkSystem_Dots : ISystem
         int n = nodes.Length;
         var range = new NativeArray<float>(n, Allocator.Temp);
         var connected = new NativeArray<bool>(n, Allocator.Temp);
-        var source = new NativeArray<Entity>(n, Allocator.Temp); // who fed each relay, for the power arcs
+        var source = new NativeArray<Entity>(n, Allocator.Temp); // who fed each power pole, for the power arcs
         var open = new NativeList<int>(n, Allocator.Temp);
 
         // Generators start the network.
@@ -46,14 +46,14 @@ public partial struct PowerNetworkSystem_Dots : ISystem
                 open.Add(i);
             }
         }
-        // Spread outwards through finished relays in range.
+        // Spread outwards through finished power poles in range.
         while (open.Length > 0)
         {
             int i = open[open.Length - 1];
             open.RemoveAt(open.Length - 1);
             for (int j = 0; j < n; j++)
             {
-                if (connected[j] || nodeBuildings[j].id != BuildingId.Relay || !nodeBuildings[j].IsComplete ||
+                if (connected[j] || nodeBuildings[j].id != BuildingId.PowerPole || !nodeBuildings[j].IsComplete ||
                     nodeBuildings[j].faction != nodeBuildings[i].faction)
                     continue;
                 if (math.distance(nodePlaces[i].Position.xz, nodePlaces[j].Position.xz) <= range[i])
@@ -164,7 +164,7 @@ public partial struct PowerNetworkSystem_Dots : ISystem
         left.Dispose();
         tunings.Dispose();
 
-        // Relay lamps (structural changes, so after the queries).
+        // Power pole lamps (structural changes, so after the queries).
         for (int i = 0; i < n; i++)
         {
             if (!em.HasComponent<PowerLamp>(nodes[i]))

@@ -27,8 +27,8 @@ public class FactionTuningSettings
     public float storageCost = 1f;
     public float refineryCost = 1f;
     public float generatorCost = 1f;
-    public float relayCost = 1f;
-    public float relayBuildTime = 1f;
+    [UnityEngine.Serialization.FormerlySerializedAs("relayCost")] public float powerPoleCost = 1f;
+    [UnityEngine.Serialization.FormerlySerializedAs("relayBuildTime")] public float powerPoleBuildTime = 1f;
     [Header("Power")]
     [Tooltip("Generator output")]
     public float generatorOutput = 1f;
@@ -41,7 +41,7 @@ public class FactionTuningSettings
         gathererCapacity = Clamp(gathererCapacity), gathererTrainTime = Clamp(gathererTrainTime), gathererCost = Clamp(gathererCost),
         buildTime = Clamp(buildTime), buildingCost = Clamp(buildingCost), buildingHealth = Clamp(buildingHealth),
         factoryCost = Clamp(factoryCost), storageCost = Clamp(storageCost), refineryCost = Clamp(refineryCost),
-        generatorCost = Clamp(generatorCost), relayCost = Clamp(relayCost), relayBuildTime = Clamp(relayBuildTime),
+        generatorCost = Clamp(generatorCost), powerPoleCost = Clamp(powerPoleCost), powerPoleBuildTime = Clamp(powerPoleBuildTime),
         generatorOutput = generatorOutput > 0f ? generatorOutput : 1f // 0 = an entry saved before this field existed
     };
 
@@ -77,10 +77,14 @@ public class RepairSettings
     };
 }
 
-// Put one of these in the subscene (the AsteroidField object is a good place).
-// Holds build costs, timings and the building / bot prefabs for each faction.
-public class BuildCatalog_Authoring : MonoBehaviour
+// The Build Catalog: costs, build times, faction tuning, repair rules and each faction's building and bot
+// prefabs. An asset (Assets/Settings/BuildCatalog.asset), edited in Tools > Spacey > Game Setup; the
+// subscene's GameSetup_Authoring bakes it, and re-bakes whenever it changes.
+[CreateAssetMenu(menuName = "Spacey/Build Catalog", fileName = "BuildCatalog")]
+public class BuildCatalogSettings : ScriptableObject
 {
+    public const string DefaultPath = "Assets/Settings/BuildCatalog.asset";
+
     [Header("Faction tuning")]
     [Tooltip("Each faction's multipliers on the shared numbers below. A faction missing from the list uses the shared numbers as they are")]
     public FactionTuningSettings[] factionTuning =
@@ -92,7 +96,7 @@ public class BuildCatalog_Authoring : MonoBehaviour
         {
             faction = CombatFaction.PostibuleSanctuary,
             minerFireInterval = 1.15f, minerCargo = 1.2f, minerTrainTime = 1.3f, minerHealth = 0.8f,
-            buildTime = 1.1f, storageCost = 0.9f, generatorCost = 0.9f, relayCost = 0.8f, relayBuildTime = 0.75f
+            buildTime = 1.1f, storageCost = 0.9f, generatorCost = 0.9f, powerPoleCost = 0.8f, powerPoleBuildTime = 0.75f
         },
     };
 
@@ -170,7 +174,7 @@ public class BuildCatalog_Authoring : MonoBehaviour
     public GameObject postibuleRefinery;
 
     [Header("Power Generator (Fernmark and Postibule only)")]
-    [Tooltip("Powers relays and buildings within Generator Range")]
+    [Tooltip("Powers power poles and buildings within Generator Range")]
     public ResourceCost generatorCost = new ResourceCost { iron = 120, copper = 60, silicate = 40 };
     public float generatorBuildTime = 20f;
     public float generatorRadius = 10f;
@@ -182,18 +186,18 @@ public class BuildCatalog_Authoring : MonoBehaviour
     [Tooltip("Empty = Assets/Prefabs/Postibule Sanctuary/Kraftverk - Power Generator.prefab")]
     public GameObject postibuleGenerator;
 
-    [Header("Relay (Fernmark and Postibule only)")]
-    [Tooltip("Passes power on when a generator or another connected relay is in range")]
-    public ResourceCost relayCost = new ResourceCost { iron = 30, copper = 20 };
-    public float relayBuildTime = 8f;
-    public float relayRadius = 4f;
-    public float relayHealth = 150f;
-    [Tooltip("How far a relay sends power (before tech upgrades)")]
-    public float relayRange = 40f;
-    [Tooltip("Empty = Assets/Prefabs/Fernmark/Strommast - Relay.prefab")]
-    public GameObject fernmarkRelay;
-    [Tooltip("Empty = Assets/Prefabs/Postibule Sanctuary/Rela - Relay Pylon.prefab")]
-    public GameObject postibuleRelay;
+    [Header("Power Pole (Fernmark and Postibule only)")]
+    [UnityEngine.Serialization.FormerlySerializedAs("relayCost")] [Tooltip("Passes power on when a generator or another connected power pole is in range")]
+    public ResourceCost powerPoleCost = new ResourceCost { iron = 30, copper = 20 };
+    [UnityEngine.Serialization.FormerlySerializedAs("relayBuildTime")] public float powerPoleBuildTime = 8f;
+    [UnityEngine.Serialization.FormerlySerializedAs("relayRadius")] public float powerPoleRadius = 4f;
+    [UnityEngine.Serialization.FormerlySerializedAs("relayHealth")] public float powerPoleHealth = 150f;
+    [UnityEngine.Serialization.FormerlySerializedAs("relayRange")] [Tooltip("How far a power pole sends power (before tech upgrades)")]
+    public float powerPoleRange = 40f;
+    [UnityEngine.Serialization.FormerlySerializedAs("fernmarkRelay")] [Tooltip("Empty = Assets/Prefabs/Fernmark/Strommast - Relay.prefab")]
+    public GameObject fernmarkPowerPole;
+    [UnityEngine.Serialization.FormerlySerializedAs("postibuleRelay")] [Tooltip("Empty = Assets/Prefabs/Postibule Sanctuary/Rela - Relay Pylon.prefab")]
+    public GameObject postibulePowerPole;
 
     [Header("Watchtower (Vakttorn / Wachturm / Strazarnica)")]
     [Tooltip("First military building: radar and a light laser that shoots pirates in range")]
@@ -220,7 +224,7 @@ public class BuildCatalog_Authoring : MonoBehaviour
     public GameObject grixWatchtower;
 
     [Header("Power tech")]
-    [Tooltip("Multiplies generator and relay ranges. 1 = no upgrades; the tech tree will raise it")]
+    [Tooltip("Multiplies generator and power pole ranges. 1 = no upgrades; the tech tree will raise it")]
     [Min(0.1f)] public float powerRangeMultiplier = 1f;
     [Tooltip("Power one finished generator supplies to its grid (a Vakttorn draws 25)")]
     public float generatorOutput = 100f;
@@ -271,164 +275,4 @@ public class BuildCatalog_Authoring : MonoBehaviour
     public GameObject fernmarkGatherer;
     [Tooltip("Empty = Assets/Prefabs/Postibule Sanctuary/Barare - Gatherer.prefab")]
     public GameObject postibuleGatherer;
-}
-
-class BuildCatalog_Baker : Baker<BuildCatalog_Authoring>
-{
-    public override void Bake(BuildCatalog_Authoring a)
-    {
-        Entity entity = GetEntity(TransformUsageFlags.None);
-        AddComponent(entity, new BuildCatalog
-        {
-            placementRange = a.placementRange,
-            freeBuild = a.freeBuild,
-            workerFactoryCost = a.workerFactoryCost,
-            workerFactoryBuildTime = math.max(0.1f, a.workerFactoryBuildTime),
-            workerFactoryRadius = math.max(1f, a.workerFactoryRadius),
-            workerFactoryHealth = math.max(1f, a.workerFactoryHealth),
-            storageCost = a.storageCost,
-            storageBuildTime = math.max(0.1f, a.storageBuildTime),
-            storageRadius = math.max(1f, a.storageRadius),
-            storageHealth = math.max(1f, a.storageHealth),
-            refineryCost = a.refineryCost,
-            refineryBuildTime = math.max(0.1f, a.refineryBuildTime),
-            refineryRadius = math.max(1f, a.refineryRadius),
-            refineryHealth = math.max(1f, a.refineryHealth),
-            generatorCost = a.generatorCost,
-            generatorBuildTime = math.max(0.1f, a.generatorBuildTime),
-            generatorRadius = math.max(1f, a.generatorRadius),
-            generatorHealth = math.max(1f, a.generatorHealth),
-            generatorRange = math.max(1f, a.generatorRange),
-            relayCost = a.relayCost,
-            relayBuildTime = math.max(0.1f, a.relayBuildTime),
-            relayRadius = math.max(1f, a.relayRadius),
-            relayHealth = math.max(1f, a.relayHealth),
-            relayRange = math.max(1f, a.relayRange),
-            powerRangeMultiplier = math.max(0.1f, a.powerRangeMultiplier),
-            generatorOutput = math.max(0f, a.generatorOutput),
-            watchtowerCost = a.watchtowerCost,
-            watchtowerBuildTime = math.max(0.1f, a.watchtowerBuildTime),
-            watchtowerRadius = math.max(1f, a.watchtowerRadius),
-            watchtowerHealth = math.max(1f, a.watchtowerHealth),
-            watchtowerPowerDraw = math.max(0f, a.watchtowerPowerDraw),
-            watchtowerRange = math.max(5f, a.watchtowerRange),
-            watchtowerFireInterval = math.max(0.05f, a.watchtowerFireInterval),
-            watchtowerDamage = math.max(0f, a.watchtowerDamage),
-            powerOutputMultiplier = math.max(0.1f, a.powerOutputMultiplier),
-            workerBotCost = a.workerBotCost,
-            workerBotTrainTime = math.max(0.1f, a.workerBotTrainTime),
-            botSpeed = a.botSpeed,
-            botTurnSpeed = math.radians(a.botTurnSpeedDegrees),
-            botCargoCapacity = math.max(1f, a.botCargoCapacity),
-            botCollectorRadius = a.botCollectorRadius,
-            botMiningStandOff = a.botMiningStandOff,
-            botGatherRadius = a.botGatherRadius,
-            botFireInterval = math.max(0.05f, a.botFireInterval),
-            botProjectileSpeed = a.botProjectileSpeed,
-            botSelectRadius = a.botSelectRadius,
-            botHealth = math.max(1f, a.botHealth),
-            botScale = math.max(0.1f, a.botScale),
-            startingResources = a.startingResources,
-            gathererCost = a.gathererCost,
-            gathererTrainTime = math.max(0.1f, a.gathererTrainTime),
-            gathererCapacity = math.max(1f, a.gathererCapacity),
-            gathererReach = math.max(10f, a.gathererReach),
-            gathererSpeedFactor = math.clamp(a.gathererSpeedFactor, 0.2f, 1.5f)
-        });
-
-        DynamicBuffer<FactionTuning> tuning = AddBuffer<FactionTuning>(entity);
-        if (a.factionTuning != null)
-            foreach (FactionTuningSettings t in a.factionTuning)
-                if (t != null)
-                    tuning.Add(t.ToData());
-
-        DynamicBuffer<RepairRule> repairRules = AddBuffer<RepairRule>(entity);
-        DynamicBuffer<RepairProgress> repairProgress = AddBuffer<RepairProgress>(entity);
-        if (a.repair != null)
-            foreach (RepairSettings r in a.repair)
-                if (r != null)
-                {
-                    repairRules.Add(r.ToData());
-                    repairProgress.Add(new RepairProgress { faction = r.faction });
-                }
-
-        DynamicBuffer<FactionBuildingPrefab> buildings = AddBuffer<FactionBuildingPrefab>(entity);
-        AddBuilding(buildings, BuildingId.WorkerFactory, CombatFaction.None, a.workerFactoryPrefab, "Assets/Prefabs/Worker Factory.prefab");
-        AddBuilding(buildings, BuildingId.WorkerFactory, CombatFaction.Grix, a.grixWorkerFactory, "Assets/Prefabs/Grix/Tvornica - Worker Factory.prefab");
-        AddBuilding(buildings, BuildingId.WorkerFactory, CombatFaction.Fernmark, a.fernmarkWorkerFactory, "Assets/Prefabs/Fernmark/Roboterstube - Worker Factory.prefab");
-        AddBuilding(buildings, BuildingId.WorkerFactory, CombatFaction.PostibuleSanctuary, a.postibuleWorkerFactory, "Assets/Prefabs/Postibule Sanctuary/Robotkammare - Worker Factory.prefab");
-        AddBuilding(buildings, BuildingId.Storage, CombatFaction.None, a.storagePrefab, "Assets/Prefabs/Storage Depot.prefab");
-        AddBuilding(buildings, BuildingId.Storage, CombatFaction.Grix, a.grixStorage, "Assets/Prefabs/Grix/Skladiste - Storage Depot.prefab");
-        AddBuilding(buildings, BuildingId.Refinery, CombatFaction.None, a.refineryPrefab, "Assets/Prefabs/Grix/Rafinerija - Refinery.prefab");
-        AddBuilding(buildings, BuildingId.Refinery, CombatFaction.Grix, a.grixRefinery, "Assets/Prefabs/Grix/Rafinerija - Refinery.prefab");
-        AddBuilding(buildings, BuildingId.Storage, CombatFaction.Fernmark, a.fernmarkStorage, "Assets/Prefabs/Fernmark/Lager - Storage Depot.prefab");
-        AddBuilding(buildings, BuildingId.Refinery, CombatFaction.Fernmark, a.fernmarkRefinery, "Assets/Prefabs/Fernmark/Raffinerie - Refinery.prefab");
-        AddBuilding(buildings, BuildingId.Storage, CombatFaction.PostibuleSanctuary, a.postibuleStorage, "Assets/Prefabs/Postibule Sanctuary/Forrad - Storage Depot.prefab");
-        AddBuilding(buildings, BuildingId.Refinery, CombatFaction.PostibuleSanctuary, a.postibuleRefinery, "Assets/Prefabs/Postibule Sanctuary/Raffinaderi - Refinery.prefab");
-        AddBuilding(buildings, BuildingId.Watchtower, CombatFaction.None, a.watchtowerPrefab, "Assets/Prefabs/Placeholders/Watchtower.prefab");
-        // Power: no fallback (faction None), so factions without their own (the Grix) can't build them.
-        AddBuilding(buildings, BuildingId.Generator, CombatFaction.Fernmark, a.fernmarkGenerator, "Assets/Prefabs/Fernmark/Kraftwerk - Power Generator.prefab");
-        AddBuilding(buildings, BuildingId.Generator, CombatFaction.PostibuleSanctuary, a.postibuleGenerator, "Assets/Prefabs/Postibule Sanctuary/Kraftverk - Power Generator.prefab");
-        AddBuilding(buildings, BuildingId.Relay, CombatFaction.Fernmark, a.fernmarkRelay, "Assets/Prefabs/Fernmark/Strommast - Relay.prefab");
-        AddBuilding(buildings, BuildingId.Watchtower, CombatFaction.Fernmark, a.fernmarkWatchtower, "Assets/Prefabs/Fernmark/Wachturm - Watchtower.prefab");
-        AddBuilding(buildings, BuildingId.Watchtower, CombatFaction.PostibuleSanctuary, a.postibuleWatchtower, "Assets/Prefabs/Postibule Sanctuary/Vakttorn - Watchtower.prefab");
-        AddBuilding(buildings, BuildingId.Watchtower, CombatFaction.Grix, a.grixWatchtower, "Assets/Prefabs/Grix/Strazarnica - Watchtower.prefab");
-        AddBuilding(buildings, BuildingId.Relay, CombatFaction.PostibuleSanctuary, a.postibuleRelay, "Assets/Prefabs/Postibule Sanctuary/Rela - Relay Pylon.prefab");
-
-        DynamicBuffer<FactionUnitPrefab> units = AddBuffer<FactionUnitPrefab>(entity);
-        AddUnit(units, UnitId.WorkerBot, CombatFaction.Grix, a.grixWorkerBot, "Assets/Prefabs/Grix/Rudar - Mining Bot.prefab");
-        AddUnit(units, UnitId.WorkerBot, CombatFaction.Fernmark, a.fernmarkWorkerBot, "Assets/Prefabs/Fernmark/Schurfer - Mining Bot.prefab");
-        AddUnit(units, UnitId.WorkerBot, CombatFaction.PostibuleSanctuary, a.postibuleWorkerBot, "Assets/Prefabs/Postibule Sanctuary/Gravare - Mining Bot.prefab");
-        AddUnit(units, UnitId.Gatherer, CombatFaction.Grix, a.grixGatherer, "Assets/Prefabs/Grix/Prijevoznik - Transport.prefab");
-        AddUnit(units, UnitId.Gatherer, CombatFaction.Fernmark, a.fernmarkGatherer, "Assets/Prefabs/Fernmark/Sammler - Gatherer.prefab");
-        AddUnit(units, UnitId.Gatherer, CombatFaction.PostibuleSanctuary, a.postibuleGatherer, "Assets/Prefabs/Postibule Sanctuary/Barare - Gatherer.prefab");
-
-        GameObject bot = Resolve(a.workerBotPrefab, "Assets/Prefabs/Worker Bot.prefab");
-        GameObject gatherer = Resolve(a.gathererPrefab, "Assets/Prefabs/Grix/Prijevoznik - Transport.prefab");
-        AddComponent(entity, new WorkerBotPrefab
-        {
-            prefab = bot != null ? GetEntity(bot, TransformUsageFlags.Dynamic) : Entity.Null,
-            gatherer = gatherer != null ? GetEntity(gatherer, TransformUsageFlags.Dynamic) : Entity.Null
-        });
-    }
-
-    private void AddBuilding(DynamicBuffer<FactionBuildingPrefab> buffer, BuildingId id, CombatFaction faction,
-                             GameObject assigned, string fallbackPath)
-    {
-        GameObject prefab = Resolve(assigned, fallbackPath);
-        if (prefab == null)
-            return;
-        buffer.Add(new FactionBuildingPrefab
-        {
-            id = id,
-            faction = faction,
-            prefab = GetEntity(prefab, TransformUsageFlags.Dynamic)
-        });
-    }
-
-    private void AddUnit(DynamicBuffer<FactionUnitPrefab> buffer, UnitId unit, CombatFaction faction,
-                         GameObject assigned, string fallbackPath)
-    {
-        GameObject prefab = Resolve(assigned, fallbackPath);
-        if (prefab == null)
-            return;
-        buffer.Add(new FactionUnitPrefab
-        {
-            unit = unit,
-            faction = faction,
-            prefab = GetEntity(prefab, TransformUsageFlags.Dynamic)
-        });
-    }
-
-    private GameObject Resolve(GameObject assigned, string fallbackPath)
-    {
-        GameObject prefab = assigned;
-#if UNITY_EDITOR
-        if (prefab == null && !string.IsNullOrEmpty(fallbackPath))
-            prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(fallbackPath);
-#endif
-        if (prefab != null)
-            DependsOn(prefab);
-        return prefab;
-    }
 }

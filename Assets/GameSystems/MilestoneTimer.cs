@@ -89,8 +89,8 @@ public class MilestoneTimer : MonoBehaviour
             if (!b.IsComplete)
                 continue;
             Mark(b.faction, "first-" + b.id, $"First {FactionNames.Name(b.id, b.faction)} ({FactionNames.English(b.id)}) complete");
-            if (b.id == BuildingId.Relay && em.HasComponent<PowerNode>(entities[i]) && em.GetComponentData<PowerNode>(entities[i]).connected)
-                Mark(b.faction, "grid", "Power grid: first relay connected");
+            if (b.id == BuildingId.PowerPole && em.HasComponent<PowerNode>(entities[i]) && em.GetComponentData<PowerNode>(entities[i]).connected)
+                Mark(b.faction, "grid", "Power grid: first power pole connected");
         }
         entities.Dispose();
     }

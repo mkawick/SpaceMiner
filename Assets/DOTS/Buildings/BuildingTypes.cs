@@ -8,7 +8,7 @@ public enum BuildingId : byte
     Storage = 1,
     Refinery = 2,
     Generator = 3,  // power plant (Fernmark and Postibule only; Grix ships have their own generators)
-    Relay = 4,      // carries power on from a generator or another relay
+    PowerPole = 4,      // carries power on from a generator or another power pole
     Watchtower = 5, // first military building: radar + a light laser; needs power (Fernmark, Postibule)
 }
 
@@ -77,7 +77,7 @@ public struct ResourceCost
     }
 }
 
-// Global build settings, baked from BuildCatalog_Authoring.
+// Global build settings, baked from the Build Catalog asset (BuildCatalogSettings).
 public struct BuildCatalog : IComponentData
 {
     public float placementRange;    // how far from the player's ship buildings may go
@@ -98,19 +98,19 @@ public struct BuildCatalog : IComponentData
     public float refineryRadius;
     public float refineryHealth;
 
-    // Power (Fernmark and Postibule). A generator powers relays and buildings within generatorRange;
-    // a connected relay passes power on within relayRange. powerRangeMultiplier is for tech-tree upgrades.
+    // Power (Fernmark and Postibule). A generator powers power poles and buildings within generatorRange;
+    // a connected power pole passes power on within powerPoleRange. powerRangeMultiplier is for tech-tree upgrades.
     public ResourceCost generatorCost;
     public float generatorBuildTime;
     public float generatorRadius;
     public float generatorHealth;
     public float generatorRange;
 
-    public ResourceCost relayCost;
-    public float relayBuildTime;
-    public float relayRadius;
-    public float relayHealth;
-    public float relayRange;
+    public ResourceCost powerPoleCost;
+    public float powerPoleBuildTime;
+    public float powerPoleRadius;
+    public float powerPoleHealth;
+    public float powerPoleRange;
 
     public float powerRangeMultiplier;
     public ResourceCost watchtowerCost;
@@ -165,7 +165,7 @@ public struct BuildCatalog : IComponentData
             case BuildingId.Storage: return storageCost;
             case BuildingId.Refinery: return refineryCost;
             case BuildingId.Generator: return generatorCost;
-            case BuildingId.Relay: return relayCost;
+            case BuildingId.PowerPole: return powerPoleCost;
             case BuildingId.Watchtower: return watchtowerCost;
             default: return workerFactoryCost;
         }
@@ -178,7 +178,7 @@ public struct BuildCatalog : IComponentData
             case BuildingId.Storage: return storageRadius;
             case BuildingId.Refinery: return refineryRadius;
             case BuildingId.Generator: return generatorRadius;
-            case BuildingId.Relay: return relayRadius;
+            case BuildingId.PowerPole: return powerPoleRadius;
             case BuildingId.Watchtower: return watchtowerRadius;
             default: return workerFactoryRadius;
         }
@@ -191,7 +191,7 @@ public struct BuildCatalog : IComponentData
             case BuildingId.Storage: return storageBuildTime;
             case BuildingId.Refinery: return refineryBuildTime;
             case BuildingId.Generator: return generatorBuildTime;
-            case BuildingId.Relay: return relayBuildTime;
+            case BuildingId.PowerPole: return powerPoleBuildTime;
             case BuildingId.Watchtower: return watchtowerBuildTime;
             default: return workerFactoryBuildTime;
         }
@@ -204,7 +204,7 @@ public struct BuildCatalog : IComponentData
             case BuildingId.Storage: return storageHealth;
             case BuildingId.Refinery: return refineryHealth;
             case BuildingId.Generator: return generatorHealth;
-            case BuildingId.Relay: return relayHealth;
+            case BuildingId.PowerPole: return powerPoleHealth;
             case BuildingId.Watchtower: return watchtowerHealth;
             default: return workerFactoryHealth;
         }
@@ -217,11 +217,11 @@ public struct BuildCatalog : IComponentData
     // Power a building needs to work. 0 = works without power (everything today; the Vakttorn comes next).
     public float PowerDrawOf(BuildingId id) => id == BuildingId.Watchtower ? watchtowerPowerDraw : 0f;
 
-    // How far a generator or relay sends power, after tech upgrades. 0 for other buildings.
+    // How far a generator or power pole sends power, after tech upgrades. 0 for other buildings.
     public float PowerRangeOf(BuildingId id)
     {
         float m = powerRangeMultiplier > 0f ? powerRangeMultiplier : 1f;
-        return id == BuildingId.Generator ? generatorRange * m : id == BuildingId.Relay ? relayRange * m : 0f;
+        return id == BuildingId.Generator ? generatorRange * m : id == BuildingId.PowerPole ? powerPoleRange * m : 0f;
     }
 }
 
@@ -231,26 +231,26 @@ public static class PowerRules
     public static bool UsesPower(CombatFaction faction) =>
         faction == CombatFaction.Fernmark || faction == CombatFaction.PostibuleSanctuary;
 
-    public static bool IsPowerBuilding(BuildingId id) => id == BuildingId.Generator || id == BuildingId.Relay;
+    public static bool IsPowerBuilding(BuildingId id) => id == BuildingId.Generator || id == BuildingId.PowerPole;
 }
 
-// On generators and relays. PowerNetworkSystem keeps range (catalog x tech multiplier) and connected up to date.
+// On generators and power poles. PowerNetworkSystem keeps range (catalog x tech multiplier) and connected up to date.
 public struct PowerNode : IComponentData
 {
     public float range;
-    public bool connected; // a finished generator, or a finished relay linked to one
-    public Entity source;  // what powers this relay (a generator or another relay); Null for generators
+    public bool connected; // a finished generator, or a finished power pole linked to one
+    public Entity source;  // what powers this power pole (a generator or another power pole); Null for generators
     public float gridSupply; // power all generators on this node's grid supply
     public float gridDemand; // power the buildings on this grid ask for
 }
 
-// Where power arcs attach on a generator or relay, in the building's own space (from the model's LinkPoint).
+// Where power arcs attach on a generator or power pole, in the building's own space (from the model's LinkPoint).
 public struct PowerAnchor : IComponentData
 {
     public float3 offset;
 }
 
-// On every building of a power-using faction: is it inside a connected generator's or relay's range?
+// On every building of a power-using faction: is it inside a connected generator's or power pole's range?
 // Buildings that need power (military, radar, manufacturing) will check this.
 public struct Powered : IComponentData
 {
@@ -287,7 +287,7 @@ public struct TurretBeam : IComponentData
     public float life;
 }
 
-// A relay's status lamp: two parts in the same place (Lamp_On / Lamp_Off in the model); one is shown.
+// A power pole's status lamp: two parts in the same place (Lamp_On / Lamp_Off in the model); one is shown.
 public struct PowerLamp : IComponentData
 {
     public Entity on;
@@ -296,7 +296,7 @@ public struct PowerLamp : IComponentData
 
 // How one faction differs from the shared Build Catalog numbers: multipliers, 1 = the shared value.
 // This is where each faction's power curve is tuned (see the Faction Strategy Synopsis). Baked from
-// BuildCatalog_Authoring's Faction Tuning list onto the catalog entity.
+// the Build Catalog asset's Faction Tuning list onto the catalog entity.
 [InternalBufferCapacity(3)]
 public struct FactionTuning : IBufferElementData
 {
@@ -322,8 +322,8 @@ public struct FactionTuning : IBufferElementData
     public float storageCost;
     public float refineryCost;
     public float generatorCost;
-    public float relayCost;
-    public float relayBuildTime;
+    public float powerPoleCost;
+    public float powerPoleBuildTime;
     public float generatorOutput;
 
     public static FactionTuning Neutral => new FactionTuning
@@ -332,7 +332,7 @@ public struct FactionTuning : IBufferElementData
         minerFireInterval = 1f, minerCargo = 1f, minerTrainTime = 1f, minerCost = 1f, minerHealth = 1f,
         gathererCapacity = 1f, gathererTrainTime = 1f, gathererCost = 1f,
         buildTime = 1f, buildingCost = 1f, buildingHealth = 1f,
-        factoryCost = 1f, storageCost = 1f, refineryCost = 1f, generatorCost = 1f, relayCost = 1f, relayBuildTime = 1f,
+        factoryCost = 1f, storageCost = 1f, refineryCost = 1f, generatorCost = 1f, powerPoleCost = 1f, powerPoleBuildTime = 1f,
         generatorOutput = 1f
     };
 
@@ -340,11 +340,11 @@ public struct FactionTuning : IBufferElementData
     {
         float m = id == BuildingId.WorkerFactory ? factoryCost : id == BuildingId.Storage ? storageCost
                 : id == BuildingId.Refinery ? refineryCost : id == BuildingId.Generator ? generatorCost
-                : id == BuildingId.Relay ? relayCost : 1f;
+                : id == BuildingId.PowerPole ? powerPoleCost : 1f;
         return buildingCost * m;
     }
 
-    public float BuildTimeMul(BuildingId id) => buildTime * (id == BuildingId.Relay ? relayBuildTime : 1f);
+    public float BuildTimeMul(BuildingId id) => buildTime * (id == BuildingId.PowerPole ? powerPoleBuildTime : 1f);
     public float UnitCostMul(UnitId unit) => unit == UnitId.WorkerBot ? minerCost : unit == UnitId.Gatherer ? gathererCost : 1f;
     public float UnitTimeMul(UnitId unit) => unit == UnitId.WorkerBot ? minerTrainTime : unit == UnitId.Gatherer ? gathererTrainTime : 1f;
 

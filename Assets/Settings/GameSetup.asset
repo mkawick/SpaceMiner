@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 318c9d490d0b18d43a6ab4ebb0af917c, type: 3}
+  m_Name: GameSetup
+  m_EditorClassIdentifier: Assembly-CSharp::GameSetup
+  playerFaction: 1
+  playerStartSlot: 0
+  seed: 20261024
+  mapRadius: 10000
+  hexSize: 200
+  grixHome: {x: 4500, y: -6200}
+  postibuleHome: {x: -7400, y: 900}
+  fernmarkHome: {x: 5400, y: 5400}
+  newbieZoneRadius: 1800
+  starterRingRadius: 4000
+  asteroidPrefabs:
+  - {fileID: 182638, guid: d1a84be7d4a59ce48beab514512e6c9c, type: 3}
+  - {fileID: 150088, guid: 5bd685b5825d34b42a6448ba854e4616, type: 3}
+  - {fileID: 100826, guid: f16b21e73a65d0e4886a0ce03a3e3d34, type: 3}
+  - {fileID: 110192, guid: b8458750998ab294b8c50052c356ccad, type: 3}
+  - {fileID: 112914, guid: bfece70680b0b1f448974f03ddb4bf40, type: 3}
+  - {fileID: 117178, guid: 54486bc5d39dbb342a4d26c68090c937, type: 3}
+  - {fileID: 180822, guid: dc9d4de667293334080e0fed65f8324c, type: 3}
+  - {fileID: 158646, guid: 8e3cceccae8ab3446b1c02419dff0a1a, type: 3}
+  - {fileID: 127754, guid: 818814f4660cbfe4bad7019fa82cce0e, type: 3}
+  - {fileID: 181616, guid: ad55ded2a0f88f64e895d08a97c23203, type: 3}
+  - {fileID: 130646, guid: e20384a523dd5204ba204a551d549e51, type: 3}
+  - {fileID: 117568, guid: d28d5685ea100ed4ba793b6538265402, type: 3}
+  - {fileID: 182638, guid: 570f98335f07661438c9f7cbcf3cd7dc, type: 3}
+  - {fileID: 150088, guid: c36b4326e2493ef40a4bc76d4c581c1f, type: 3}
+  - {fileID: 100826, guid: 1e626be4963606d4dae866e9c4e6a91b, type: 3}
+  - {fileID: 110192, guid: a106e6757de19414b8632d200bb83605, type: 3}
+  - {fileID: 112914, guid: fba2f8407683e1f4fbb6b379ed2706c2, type: 3}
+  - {fileID: 117178, guid: 2656b6bd353c2cc479695d815f4933d2, type: 3}
+  - {fileID: 180822, guid: 582a93c7d01ff6441b8845e57a1d68b9, type: 3}
+  - {fileID: 158646, guid: 5d61431dc288f334680a9f7c26ea4556, type: 3}
+  - {fileID: 127754, guid: 8dd4762c7634bd948a9d2c366d159fcb, type: 3}
+  - {fileID: 181616, guid: 990bc51eb7c495145a46efeef92870bd, type: 3}
+  - {fileID: 130646, guid: 22a82758e12490543851605b45080dc7, type: 3}
+  - {fileID: 117568, guid: 803908dc1c2d8e74683b5390b9dcc847, type: 3}
+  starterAsteroidsPerHex: 6
+  wildAsteroidsPerHex: {x: 2, y: 6}
+  radiusRange: {x: 4, y: 18}
+  spinDegreesPerSecond: {x: 2, y: 8}
+  oreDropChance: 0.344
+  orePerAsteroid: 300
+  oreScatterDistance: {x: 1, y: 2}
+  oreScatterTime: 0.4
+  oreSpreadDegrees: 70
+  orePrefabs:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  layerMatrix: {fileID: 11400000, guid: d2d3f1cb4bbf89f418ebcd15381dbf51, type: 2}
+  shipTypes:
+  - {fileID: 4924025555383616216, guid: 61d608a22c1798c42bc36480e07a6c02, type: 3}
+  - {fileID: 5017939373358323260, guid: fcd7d7065a907984a9ec5b028ef39a38, type: 3}
+  - {fileID: 2739843882539918824, guid: 68a31a227306e6a41a15deede42d0d49, type: 3}
+  - {fileID: 6483826899989109615, guid: 6372319a10877d64192e68bf4c22df87, type: 3}
+  pirateRoster: {fileID: 11400000, guid: 3288fa2bc80641547a9cf86bd5c0ed2a, type: 2}
+  engineEffects: {fileID: 11400000, guid: 6774363d728f3e14aae9ea32f15aa24c, type: 2}

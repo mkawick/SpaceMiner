@@ -21,7 +21,7 @@ public enum FlameColourChoice : byte
     Yellow = 5
 }
 
-// One engine effect from the library, baked by GameLibrary_Authoring.
+// One engine effect from the library, baked by GameSetup_Authoring.
 public struct EngineEffectPrefab : IBufferElementData
 {
     public byte style; // 1..6 for the SimpleSpaceshipEngineEffects pack; add your own as 7+

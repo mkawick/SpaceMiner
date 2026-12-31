@@ -60,7 +60,7 @@ public partial struct PlayerSpawnSystem_Dots : ISystem
             if (prefab == Entity.Null)
             {
                 UnityEngine.Debug.LogWarning("Join: no ship prefab in the Game Library's Ship Types list " +
-                                             $"for type {requestData[r].shipType}; add one to GameLibrary_Authoring.");
+                                             $"for type {requestData[r].shipType}; add one to Ship Types in Tools > Spacey > Game Setup.");
                 continue;
             }
 

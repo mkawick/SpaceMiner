@@ -44,7 +44,7 @@ public class RadialBuildMenu : MonoBehaviour
 
     private GUIStyle titleStyle, smallStyle, tipStyle;
 
-    // Power grid shown while placing a generator or relay.
+    // Power grid shown while placing a generator or power pole.
     private struct GridNode { public Vector3 position; public float range; public bool connected; }
     private readonly List<GridNode> grid = new List<GridNode>();
     private static readonly Color PowerOn = new Color(0.882f, 0.463f, 0.2f, 0.9f);   // #E17633
@@ -68,7 +68,7 @@ public class RadialBuildMenu : MonoBehaviour
             allowed = false;
             subtitle = "needs a " + FactionNames.Name(BuildingId.Storage, faction);
         }
-        if (allowed && id == BuildingId.Relay && !GameEcs.HasCompleted(BuildingId.Generator, faction))
+        if (allowed && id == BuildingId.PowerPole && !GameEcs.HasCompleted(BuildingId.Generator, faction))
         {
             allowed = false;
             subtitle = "needs a " + FactionNames.Name(BuildingId.Generator, faction);
@@ -94,7 +94,7 @@ public class RadialBuildMenu : MonoBehaviour
         if (PowerRules.UsesPower(faction)) // Grix ships have their own generators
         {
             list.Add(BuildingSlot(BuildingId.Generator, faction));
-            list.Add(BuildingSlot(BuildingId.Relay, faction));
+            list.Add(BuildingSlot(BuildingId.PowerPole, faction));
         }
         list.Add(BuildingSlot(BuildingId.Watchtower, faction));
         list.Add(new Slot { title = "Radar", subtitle = "coming soon" });
@@ -343,7 +343,7 @@ public class RadialBuildMenu : MonoBehaviour
         GLDraw.WorldCircle(ghostPosition, catalog.RadiusOf(placingId), colour, 3f, 48);
         GLDraw.WorldCircle(ghostPosition, catalog.RadiusOf(placingId) * 0.15f, colour, 2f, 16);
 
-        // Generators and relays: the grid so far, and how far the new one will reach.
+        // Generators and power poles: the grid so far, and how far the new one will reach.
         string powerText = null;
         if (PowerRules.IsPowerBuilding(placingId))
         {
@@ -357,7 +357,7 @@ public class RadialBuildMenu : MonoBehaviour
             }
             float range = catalog.PowerRangeOf(placingId);
             GLDraw.WorldCircle(ghostPosition, range, connects ? PowerOn : PowerOff, 2.5f, 96);
-            powerText = $"Power range {range:0}" + (placingId == BuildingId.Relay ? (connects ? " - connected" : " - out of reach of the grid") : "");
+            powerText = $"Power range {range:0}" + (placingId == BuildingId.PowerPole ? (connects ? " - connected" : " - out of reach of the grid") : "");
             if (placingId == BuildingId.Generator)
                 powerText += $"\nSupplies {catalog.GeneratorOutput(GameEcs.Tuning(GameEcs.PlayerFaction)):0} power";
         }
@@ -378,7 +378,7 @@ public class RadialBuildMenu : MonoBehaviour
         GUI.Label(new Rect(m.x + 18f, m.y + 12f, 280f, 80f), text, tipStyle);
     }
 
-    // The player's generators and relays, with their current range and whether they're connected.
+    // The player's generators and power poles, with their current range and whether they're connected.
     private void RefreshGrid()
     {
         grid.Clear();

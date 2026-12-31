@@ -70,7 +70,7 @@ public struct PirateGun : IBufferElementData
     public float3 localPosition;
 }
 
-// Wave timing, baked from the Pirate Roster asset by GameLibrary_Authoring.
+// Wave timing, baked from the Pirate Roster asset by GameSetup_Authoring.
 public struct PirateSpawnConfig : IComponentData
 {
     public bool enabled;
