@@ -37,6 +37,22 @@ public class RadialBuildMenu : MonoBehaviour
     private bool ghostValid;
     private string ghostProblem;
 
+    // The building's model, drawn where it will go (see DrawGhostModel).
+    private struct GhostPart
+    {
+        public Mesh mesh;
+        public Material[] materials;
+        public Matrix4x4 local; // relative to the prefab's root
+    }
+    private readonly List<GhostPart> ghostParts = new List<GhostPart>();
+    private Vector3 ghostRootScale = Vector3.one;
+    private BuildingId ghostPartsId = (BuildingId)255;
+    private CombatFaction ghostPartsFaction;
+    private static BuildCatalogSettings catalogSettings;
+    private readonly Dictionary<(Material, bool), Material> ghostMaterials = new Dictionary<(Material, bool), Material>();
+    private static readonly Color GhostValid = new Color(0.3f, 1f, 0.45f, 1f);
+    private static readonly Color GhostInvalid = new Color(1f, 0.3f, 0.25f, 1f);
+
     private Vector2[] asteroidPositions = new Vector2[0];
     private float[] asteroidRadii = new float[0];
     private int asteroidCount;
@@ -134,6 +150,9 @@ public class RadialBuildMenu : MonoBehaviour
                     {
                         placingId = slots[hovered].id;
                         mode = Mode.Placing;
+#if UNITY_EDITOR
+                        Debug.Log($"[Build menu] picked slot {hovered}: {slots[hovered].id} ({slots[hovered].title})");
+#endif
                     }
                     else
                     {
@@ -144,6 +163,7 @@ public class RadialBuildMenu : MonoBehaviour
 
             case Mode.Placing:
                 UpdateGhost();
+                DrawGhostModel();
                 if (keyboard.escapeKey.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame)
                 {
                     mode = Mode.None;
@@ -249,6 +269,95 @@ public class RadialBuildMenu : MonoBehaviour
         }
 
         ghostValid = true;
+    }
+
+    // Draws the building's model at the ghost's spot, facing the ship as it will when built, so the player sees
+    // exactly what they are about to place. Editor only for now: it reads the Build Catalog asset directly.
+    private void DrawGhostModel()
+    {
+        PrepareGhostModel();
+        if (!ghostOnGround || ghostParts.Count == 0)
+            return;
+        Quaternion rotation = Quaternion.identity;
+        if (GameEcs.TryGetPlayer(out _, out LocalTransform ship))
+        {
+            Vector3 toShip = (Vector3)ship.Position - ghostPosition;
+            toShip.y = 0f;
+            if (toShip.sqrMagnitude > 0.01f)
+                rotation = Quaternion.LookRotation(toShip, Vector3.up);
+        }
+        Matrix4x4 root = Matrix4x4.TRS(ghostPosition, rotation, ghostRootScale);
+        foreach (GhostPart part in ghostParts)
+            for (int s = 0; s < part.mesh.subMeshCount && s < part.materials.Length; s++)
+                if (part.materials[s] != null)
+                {
+                    var rp = new RenderParams(GhostMaterial(part.materials[s], ghostValid))
+                    {
+                        shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off,
+                        receiveShadows = false
+                    };
+                    Graphics.RenderMesh(rp, part.mesh, s, root * part.local);
+                }
+    }
+
+    // A see-through copy of a model material, tinted a little green (can place) or red (can't).
+    private Material GhostMaterial(Material source, bool valid)
+    {
+        if (ghostMaterials.TryGetValue((source, valid), out Material ghost))
+            return ghost;
+        ghost = new Material(source) { name = source.name + " (ghost)" };
+        if (ghost.HasProperty("_Surface"))
+        {
+            ghost.SetFloat("_Surface", 1f);
+            ghost.SetFloat("_Blend", 0f);
+            ghost.SetOverrideTag("RenderType", "Transparent");
+            ghost.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            ghost.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            ghost.SetInt("_ZWrite", 0);
+            ghost.DisableKeyword("_ALPHATEST_ON");
+            ghost.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        }
+        ghost.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        string colourName = ghost.HasProperty("_BaseColor") ? "_BaseColor" : ghost.HasProperty("_Color") ? "_Color" : null;
+        if (colourName != null)
+        {
+            Color c = Color.Lerp(ghost.GetColor(colourName), valid ? GhostValid : GhostInvalid, 0.3f);
+            c.a = 0.45f;
+            ghost.SetColor(colourName, c);
+        }
+        ghostMaterials[(source, valid)] = ghost;
+        return ghost;
+    }
+
+    private void PrepareGhostModel()
+    {
+        CombatFaction faction = GameEcs.PlayerFaction;
+        if (ghostPartsId == placingId && ghostPartsFaction == faction)
+            return;
+        ghostParts.Clear();
+        ghostPartsId = placingId;
+        ghostPartsFaction = faction;
+#if UNITY_EDITOR
+        if (catalogSettings == null)
+            catalogSettings = UnityEditor.AssetDatabase.LoadAssetAtPath<BuildCatalogSettings>(BuildCatalogSettings.DefaultPath);
+#endif
+        GameObject prefab = catalogSettings != null ? catalogSettings.BuildingPrefab(placingId, faction) : null;
+        if (prefab == null)
+            return;
+        ghostRootScale = prefab.transform.localScale;
+        Matrix4x4 toRoot = prefab.transform.worldToLocalMatrix;
+        foreach (MeshFilter filter in prefab.GetComponentsInChildren<MeshFilter>(true))
+        {
+            MeshRenderer renderer = filter.GetComponent<MeshRenderer>();
+            if (filter.sharedMesh == null || renderer == null || !renderer.enabled || filter.name.Contains("_Off"))
+                continue; // a status lamp's "off" part sits over its "on" part: show one
+            ghostParts.Add(new GhostPart
+            {
+                mesh = filter.sharedMesh,
+                materials = renderer.sharedMaterials,
+                local = toRoot * filter.transform.localToWorldMatrix
+            });
+        }
     }
 
     private void RefreshAsteroids()

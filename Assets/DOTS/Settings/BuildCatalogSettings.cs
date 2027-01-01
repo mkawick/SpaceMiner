@@ -275,4 +275,72 @@ public class BuildCatalogSettings : ScriptableObject
     public GameObject fernmarkGatherer;
     [Tooltip("Empty = Assets/Prefabs/Postibule Sanctuary/Barare - Gatherer.prefab")]
     public GameObject postibuleGatherer;
+
+    // ---------------------------------------------------------------- building prefabs
+    // One building prefab slot: which building, for which faction (None = every faction without its own),
+    // the prefab set here, and the path used when the slot is empty.
+    public struct BuildingPrefabEntry
+    {
+        public BuildingId id;
+        public CombatFaction faction;
+        public GameObject assigned;
+        public string fallbackPath;
+
+        public BuildingPrefabEntry(BuildingId id, CombatFaction faction, GameObject assigned, string fallbackPath)
+        {
+            this.id = id;
+            this.faction = faction;
+            this.assigned = assigned;
+            this.fallbackPath = fallbackPath;
+        }
+    }
+
+    // Every building prefab slot. The subscene bakes these; the build menu shows them as placement ghosts.
+    // Power buildings have no shared (faction None) slot, so factions without their own (the Grix) can't build them.
+    public BuildingPrefabEntry[] BuildingPrefabs() => new[]
+    {
+            new BuildingPrefabEntry(BuildingId.WorkerFactory, CombatFaction.None, workerFactoryPrefab, "Assets/Prefabs/Worker Factory.prefab"),
+            new BuildingPrefabEntry(BuildingId.WorkerFactory, CombatFaction.Grix, grixWorkerFactory, "Assets/Prefabs/Grix/Tvornica - Worker Factory.prefab"),
+            new BuildingPrefabEntry(BuildingId.WorkerFactory, CombatFaction.Fernmark, fernmarkWorkerFactory, "Assets/Prefabs/Fernmark/Roboterstube - Worker Factory.prefab"),
+            new BuildingPrefabEntry(BuildingId.WorkerFactory, CombatFaction.PostibuleSanctuary, postibuleWorkerFactory, "Assets/Prefabs/Postibule Sanctuary/Robotkammare - Worker Factory.prefab"),
+            new BuildingPrefabEntry(BuildingId.Storage, CombatFaction.None, storagePrefab, "Assets/Prefabs/Storage Depot.prefab"),
+            new BuildingPrefabEntry(BuildingId.Storage, CombatFaction.Grix, grixStorage, "Assets/Prefabs/Grix/Skladiste - Storage Depot.prefab"),
+            new BuildingPrefabEntry(BuildingId.Refinery, CombatFaction.None, refineryPrefab, "Assets/Prefabs/Grix/Rafinerija - Refinery.prefab"),
+            new BuildingPrefabEntry(BuildingId.Refinery, CombatFaction.Grix, grixRefinery, "Assets/Prefabs/Grix/Rafinerija - Refinery.prefab"),
+            new BuildingPrefabEntry(BuildingId.Storage, CombatFaction.Fernmark, fernmarkStorage, "Assets/Prefabs/Fernmark/Lager - Storage Depot.prefab"),
+            new BuildingPrefabEntry(BuildingId.Refinery, CombatFaction.Fernmark, fernmarkRefinery, "Assets/Prefabs/Fernmark/Raffinerie - Refinery.prefab"),
+            new BuildingPrefabEntry(BuildingId.Storage, CombatFaction.PostibuleSanctuary, postibuleStorage, "Assets/Prefabs/Postibule Sanctuary/Forrad - Storage Depot.prefab"),
+            new BuildingPrefabEntry(BuildingId.Refinery, CombatFaction.PostibuleSanctuary, postibuleRefinery, "Assets/Prefabs/Postibule Sanctuary/Raffinaderi - Refinery.prefab"),
+            new BuildingPrefabEntry(BuildingId.Watchtower, CombatFaction.None, watchtowerPrefab, "Assets/Prefabs/Placeholders/Watchtower.prefab"),
+            new BuildingPrefabEntry(BuildingId.Generator, CombatFaction.Fernmark, fernmarkGenerator, "Assets/Prefabs/Fernmark/Kraftwerk - Power Generator.prefab"),
+            new BuildingPrefabEntry(BuildingId.Generator, CombatFaction.PostibuleSanctuary, postibuleGenerator, "Assets/Prefabs/Postibule Sanctuary/Kraftverk - Power Generator.prefab"),
+            new BuildingPrefabEntry(BuildingId.PowerPole, CombatFaction.Fernmark, fernmarkPowerPole, "Assets/Prefabs/Fernmark/Strommast - Relay.prefab"),
+            new BuildingPrefabEntry(BuildingId.Watchtower, CombatFaction.Fernmark, fernmarkWatchtower, "Assets/Prefabs/Fernmark/Wachturm - Watchtower.prefab"),
+            new BuildingPrefabEntry(BuildingId.Watchtower, CombatFaction.PostibuleSanctuary, postibuleWatchtower, "Assets/Prefabs/Postibule Sanctuary/Vakttorn - Watchtower.prefab"),
+            new BuildingPrefabEntry(BuildingId.Watchtower, CombatFaction.Grix, grixWatchtower, "Assets/Prefabs/Grix/Strazarnica - Watchtower.prefab"),
+            new BuildingPrefabEntry(BuildingId.PowerPole, CombatFaction.PostibuleSanctuary, postibulePowerPole, "Assets/Prefabs/Postibule Sanctuary/Rela - Relay Pylon.prefab")
+    };
+
+    // The prefab a faction builds for this building (its own, else the shared one), as the game picks it.
+    public GameObject BuildingPrefab(BuildingId id, CombatFaction faction)
+    {
+        GameObject fallback = null;
+        foreach (BuildingPrefabEntry e in BuildingPrefabs())
+        {
+            if (e.id != id)
+                continue;
+            GameObject prefab = e.assigned;
+#if UNITY_EDITOR
+            if (prefab == null && !string.IsNullOrEmpty(e.fallbackPath))
+                prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(e.fallbackPath);
+#endif
+            if (prefab == null)
+                continue;
+            if (e.faction == faction)
+                return prefab;
+            if (e.faction == CombatFaction.None)
+                fallback = prefab;
+        }
+        return fallback;
+    }
 }

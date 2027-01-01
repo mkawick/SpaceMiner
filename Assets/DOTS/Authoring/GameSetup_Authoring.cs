@@ -323,27 +323,9 @@ class BuildCatalog_Baker : Baker<GameSetup_Authoring>
                 }
 
         DynamicBuffer<FactionBuildingPrefab> buildings = AddBuffer<FactionBuildingPrefab>(entity);
-        AddBuilding(buildings, BuildingId.WorkerFactory, CombatFaction.None, a.workerFactoryPrefab, "Assets/Prefabs/Worker Factory.prefab");
-        AddBuilding(buildings, BuildingId.WorkerFactory, CombatFaction.Grix, a.grixWorkerFactory, "Assets/Prefabs/Grix/Tvornica - Worker Factory.prefab");
-        AddBuilding(buildings, BuildingId.WorkerFactory, CombatFaction.Fernmark, a.fernmarkWorkerFactory, "Assets/Prefabs/Fernmark/Roboterstube - Worker Factory.prefab");
-        AddBuilding(buildings, BuildingId.WorkerFactory, CombatFaction.PostibuleSanctuary, a.postibuleWorkerFactory, "Assets/Prefabs/Postibule Sanctuary/Robotkammare - Worker Factory.prefab");
-        AddBuilding(buildings, BuildingId.Storage, CombatFaction.None, a.storagePrefab, "Assets/Prefabs/Storage Depot.prefab");
-        AddBuilding(buildings, BuildingId.Storage, CombatFaction.Grix, a.grixStorage, "Assets/Prefabs/Grix/Skladiste - Storage Depot.prefab");
-        AddBuilding(buildings, BuildingId.Refinery, CombatFaction.None, a.refineryPrefab, "Assets/Prefabs/Grix/Rafinerija - Refinery.prefab");
-        AddBuilding(buildings, BuildingId.Refinery, CombatFaction.Grix, a.grixRefinery, "Assets/Prefabs/Grix/Rafinerija - Refinery.prefab");
-        AddBuilding(buildings, BuildingId.Storage, CombatFaction.Fernmark, a.fernmarkStorage, "Assets/Prefabs/Fernmark/Lager - Storage Depot.prefab");
-        AddBuilding(buildings, BuildingId.Refinery, CombatFaction.Fernmark, a.fernmarkRefinery, "Assets/Prefabs/Fernmark/Raffinerie - Refinery.prefab");
-        AddBuilding(buildings, BuildingId.Storage, CombatFaction.PostibuleSanctuary, a.postibuleStorage, "Assets/Prefabs/Postibule Sanctuary/Forrad - Storage Depot.prefab");
-        AddBuilding(buildings, BuildingId.Refinery, CombatFaction.PostibuleSanctuary, a.postibuleRefinery, "Assets/Prefabs/Postibule Sanctuary/Raffinaderi - Refinery.prefab");
-        AddBuilding(buildings, BuildingId.Watchtower, CombatFaction.None, a.watchtowerPrefab, "Assets/Prefabs/Placeholders/Watchtower.prefab");
-        // Power: no fallback (faction None), so factions without their own (the Grix) can't build them.
-        AddBuilding(buildings, BuildingId.Generator, CombatFaction.Fernmark, a.fernmarkGenerator, "Assets/Prefabs/Fernmark/Kraftwerk - Power Generator.prefab");
-        AddBuilding(buildings, BuildingId.Generator, CombatFaction.PostibuleSanctuary, a.postibuleGenerator, "Assets/Prefabs/Postibule Sanctuary/Kraftverk - Power Generator.prefab");
-        AddBuilding(buildings, BuildingId.PowerPole, CombatFaction.Fernmark, a.fernmarkPowerPole, "Assets/Prefabs/Fernmark/Strommast - Relay.prefab");
-        AddBuilding(buildings, BuildingId.Watchtower, CombatFaction.Fernmark, a.fernmarkWatchtower, "Assets/Prefabs/Fernmark/Wachturm - Watchtower.prefab");
-        AddBuilding(buildings, BuildingId.Watchtower, CombatFaction.PostibuleSanctuary, a.postibuleWatchtower, "Assets/Prefabs/Postibule Sanctuary/Vakttorn - Watchtower.prefab");
-        AddBuilding(buildings, BuildingId.Watchtower, CombatFaction.Grix, a.grixWatchtower, "Assets/Prefabs/Grix/Strazarnica - Watchtower.prefab");
-        AddBuilding(buildings, BuildingId.PowerPole, CombatFaction.PostibuleSanctuary, a.postibulePowerPole, "Assets/Prefabs/Postibule Sanctuary/Rela - Relay Pylon.prefab");
+        // Every building prefab slot is listed once, in BuildCatalogSettings.BuildingPrefabs (the build menu uses it too).
+        foreach (BuildCatalogSettings.BuildingPrefabEntry e in a.BuildingPrefabs())
+            AddBuilding(buildings, e.id, e.faction, e.assigned, e.fallbackPath);
 
         DynamicBuffer<FactionUnitPrefab> units = AddBuffer<FactionUnitPrefab>(entity);
         AddUnit(units, UnitId.WorkerBot, CombatFaction.Grix, a.grixWorkerBot, "Assets/Prefabs/Grix/Rudar - Mining Bot.prefab");

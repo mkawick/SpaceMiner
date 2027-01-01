@@ -26,10 +26,10 @@ public static class FactionPrefabBuilder
     private struct Item
     {
         public string model, prefab;
-        public bool ship, bot, mech, lamp, power, turret, cargo;
+        public bool ship, bot, mech, lamp, power, turret, cargo, smoke;
         public Item(string model, string prefab, bool ship = false, bool bot = false, bool mech = false, bool lamp = false, bool power = false,
-                    bool turret = false, bool cargo = false)
-        { this.model = model; this.prefab = prefab; this.ship = ship; this.bot = bot; this.mech = mech; this.lamp = lamp; this.power = power; this.turret = turret; this.cargo = cargo; }
+                    bool turret = false, bool cargo = false, bool smoke = false)
+        { this.model = model; this.prefab = prefab; this.ship = ship; this.bot = bot; this.mech = mech; this.lamp = lamp; this.power = power; this.turret = turret; this.cargo = cargo; this.smoke = smoke; }
     }
 
     // Engine flames on bots: small, and full size at bot cruising speed.
@@ -44,7 +44,7 @@ public static class FactionPrefabBuilder
         new Item("Grix_Skladiste.fbx", "Skladiste - Storage Depot.prefab"),
         new Item("Grix_VilinKonjic.fbx", "Vilin Konjic - Player Ship.prefab", ship: true),
         new Item("Grix_Tvornica.fbx", "Tvornica - Worker Factory.prefab"),
-        new Item("Grix_Rafinerija.fbx", "Rafinerija - Refinery.prefab"),
+        new Item("Grix_Rafinerija.fbx", "Rafinerija - Refinery.prefab", smoke: true),
         new Item("Grix_Strazarnica.fbx", "Strazarnica - Watchtower.prefab", mech: true, turret: true),
     };
 
@@ -55,7 +55,7 @@ public static class FactionPrefabBuilder
         new Item("Post_Forrad.fbx", "Forrad - Storage Depot.prefab"),
         new Item("Post_Rela.fbx", "Rela - Relay Pylon.prefab", lamp: true, power: true),
         new Item("Post_Kraftverk.fbx", "Kraftverk - Power Generator.prefab", mech: true, power: true),
-        new Item("Post_Raffinaderi.fbx", "Raffinaderi - Refinery.prefab"),
+        new Item("Post_Raffinaderi.fbx", "Raffinaderi - Refinery.prefab", smoke: true),
         new Item("Post_Svala.fbx", "Svala - Player Ship.prefab", ship: true),
         new Item("Post_Vakttorn.fbx", "Vakttorn - Watchtower.prefab", mech: true, lamp: true, turret: true),
         new Item("Post_Barare.fbx", "Barare - Gatherer.prefab", bot: true, cargo: true),
@@ -67,7 +67,7 @@ public static class FactionPrefabBuilder
         new Item("Fern_Schurfer.fbx", "Schurfer - Mining Bot.prefab", bot: true, mech: true),
         new Item("Fern_Roboterstube.fbx", "Roboterstube - Worker Factory.prefab", mech: true),
         new Item("Fern_Lager.fbx", "Lager - Storage Depot.prefab", mech: true),
-        new Item("Fern_Raffinerie.fbx", "Raffinerie - Refinery.prefab", mech: true),
+        new Item("Fern_Raffinerie.fbx", "Raffinerie - Refinery.prefab", mech: true, smoke: true),
         new Item("Fern_Sperber.fbx", "Sperber - Player Ship.prefab", ship: true, mech: true),
         new Item("Fern_Kraftwerk.fbx", "Kraftwerk - Power Generator.prefab", mech: true, power: true),
         new Item("Fern_Strommast.fbx", "Strommast - Relay.prefab", lamp: true, power: true),
@@ -191,6 +191,8 @@ public static class FactionPrefabBuilder
                     EnsureComponent<TurretMount_Authoring>(prefabPath);
                 if (item.cargo)
                     EnsureComponent<CargoLights_Authoring>(prefabPath);
+                if (item.smoke)
+                    EnsureComponent<SmokeVents_Authoring>(prefabPath);
                 kept++;
                 continue;
             }
@@ -218,6 +220,8 @@ public static class FactionPrefabBuilder
                 root.AddComponent<TurretMount_Authoring>();
             if (item.cargo)
                 root.AddComponent<CargoLights_Authoring>();
+            if (item.smoke)
+                root.AddComponent<SmokeVents_Authoring>();
             PrefabUtility.SaveAsPrefabAsset(root, prefabPath); // overwriting keeps the asset ID
             Object.DestroyImmediate(root);
             created++;

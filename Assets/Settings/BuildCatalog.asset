@@ -29,8 +29,8 @@ MonoBehaviour:
     storageCost: 1
     refineryCost: 1
     generatorCost: 1
-    relayCost: 1
-    relayBuildTime: 1
+    powerPoleCost: 1
+    powerPoleBuildTime: 1
     generatorOutput: 1
   - faction: 4
     minerFireInterval: 1
@@ -48,8 +48,8 @@ MonoBehaviour:
     storageCost: 1
     refineryCost: 1
     generatorCost: 1
-    relayCost: 1
-    relayBuildTime: 1
+    powerPoleCost: 1
+    powerPoleBuildTime: 1
     generatorOutput: 1
   - faction: 2
     minerFireInterval: 1.15
@@ -67,8 +67,8 @@ MonoBehaviour:
     storageCost: 0.9
     refineryCost: 1
     generatorCost: 0.9
-    relayCost: 0.8
-    relayBuildTime: 0.75
+    powerPoleCost: 0.8
+    powerPoleBuildTime: 0.75
     generatorOutput: 1
   repair:
   - faction: 1
@@ -182,7 +182,7 @@ MonoBehaviour:
   generatorRange: 40
   fernmarkGenerator: {fileID: 1304941314389502805, guid: f82fa96ded0544f4284027b8cd1909d1, type: 3}
   postibuleGenerator: {fileID: 8754544077419691702, guid: 956ec4c892f5566428f9bdbc21e53dd5, type: 3}
-  relayCost:
+  powerPoleCost:
     iron: 30
     copper: 20
     silicate: 0
@@ -190,12 +190,12 @@ MonoBehaviour:
     carbon: 0
     gold: 0
     fermite: 0
-  relayBuildTime: 8
-  relayRadius: 4
-  relayHealth: 150
-  relayRange: 40
-  fernmarkRelay: {fileID: 4119979873888983699, guid: 2c78309dded2ed44e8d96960cb96e500, type: 3}
-  postibuleRelay: {fileID: 1961115746457768912, guid: 9b0e7768941cca74fa751a935c2f406b, type: 3}
+  powerPoleBuildTime: 8
+  powerPoleRadius: 4
+  powerPoleHealth: 150
+  powerPoleRange: 40
+  fernmarkPowerPole: {fileID: 4119979873888983699, guid: 2c78309dded2ed44e8d96960cb96e500, type: 3}
+  postibulePowerPole: {fileID: 1961115746457768912, guid: 9b0e7768941cca74fa751a935c2f406b, type: 3}
   watchtowerCost:
     iron: 60
     copper: 30

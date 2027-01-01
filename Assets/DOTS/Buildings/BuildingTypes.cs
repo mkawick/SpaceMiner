@@ -440,6 +440,14 @@ public struct Repair : IComponentData
     public bool powerGranted; // set by PowerNetworkSystem: the grid had that much spare
 }
 
+// Where smoke or vapour leaves a building (a refinery's stacks), in the building's own space.
+// RefinerySmoke draws it while the building is finished and powered.
+[InternalBufferCapacity(6)]
+public struct SmokeVent : IBufferElementData
+{
+    public float3 local;
+}
+
 // Cargo-hold indicator lights (the Bärare's storage cells), front to back. CargoLightSystem shows "on" for the
 // first N lights and "off" for the rest, N rising with how full the hold is.
 [InternalBufferCapacity(8)]
