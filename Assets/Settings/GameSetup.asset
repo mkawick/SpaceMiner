@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 318c9d490d0b18d43a6ab4ebb0af917c, type: 3}
   m_Name: GameSetup
   m_EditorClassIdentifier: Assembly-CSharp::GameSetup
-  playerFaction: 4
+  playerFaction: 1
   playerStartSlot: 0
   seed: 20261024
   mapRadius: 10000
