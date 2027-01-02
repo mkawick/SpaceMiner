@@ -3,12 +3,12 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // Endless hex grid under the play plane. Put this on an empty GameObject in the main scene and give it
-// Assets/Mats/HexGrid.mat. It keeps a big flat quad centred under the camera; the Spacey/HexGrid shader
+// Assets/Materials/Grid/HexGrid.mat. It keeps a big flat quad centred under the camera; the Spacey/HexGrid shader
 // draws the hexes from world position, so the grid looks infinite and lines up with the minimap.
 [ExecuteAlways]
 public class HexGridBackground : MonoBehaviour
 {
-    [Tooltip("A material using the Spacey/HexGrid shader (Assets/Mats/HexGrid.mat). Colours, line width and fade live there.")]
+    [Tooltip("A material using the Spacey/HexGrid shader (Assets/Materials/Grid/HexGrid.mat). Colours, line width and fade live there.")]
     public Material material;
     [Tooltip("0 = use the asteroid field's hex size, so cells match the minimap")]
     public float hexSize = 0f;

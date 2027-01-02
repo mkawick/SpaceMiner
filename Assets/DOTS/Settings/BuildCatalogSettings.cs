@@ -134,7 +134,7 @@ public class BuildCatalogSettings : ScriptableObject
     [Tooltip("Footprint radius, used for placement and clicking")]
     public float workerFactoryRadius = 10f;
     public float workerFactoryHealth = 500f;
-    [Tooltip("Used when a faction has no prefab of its own. Empty = Assets/Prefabs/Worker Factory.prefab")]
+    [Tooltip("Used when a faction has no prefab of its own. Empty = Assets/Prefabs/Placeholders/Worker Factory.prefab")]
     public GameObject workerFactoryPrefab;
     [Tooltip("Empty = Assets/Prefabs/Grix/Tvornica - Worker Factory.prefab")]
     public GameObject grixWorkerFactory;
@@ -149,7 +149,7 @@ public class BuildCatalogSettings : ScriptableObject
     public float storageBuildTime = 12f;
     public float storageRadius = 8f;
     public float storageHealth = 400f;
-    [Tooltip("Empty = Assets/Prefabs/Storage Depot.prefab")]
+    [Tooltip("Empty = Assets/Prefabs/Placeholders/Storage Depot.prefab")]
     public GameObject storagePrefab;
     [Tooltip("Empty = Assets/Prefabs/Grix/Skladiste - Storage Depot.prefab")]
     public GameObject grixStorage;
@@ -237,7 +237,7 @@ public class BuildCatalogSettings : ScriptableObject
     public float workerBotTrainTime = 7f;
     [Tooltip("Size of mining bots: scales the model and its click and hit radius")]
     [Min(0.1f)] public float botScale = 1f;
-    [Tooltip("Used when a faction has no mining bot of its own. Empty = Assets/Prefabs/Worker Bot.prefab")]
+    [Tooltip("Used when a faction has no mining bot of its own. Empty = Assets/Prefabs/Placeholders/Worker Bot.prefab")]
     public GameObject workerBotPrefab;
     [Tooltip("Empty = Assets/Prefabs/Grix/Rudar - Mining Bot.prefab")]
     public GameObject grixWorkerBot;
@@ -299,11 +299,11 @@ public class BuildCatalogSettings : ScriptableObject
     // Power buildings have no shared (faction None) slot, so factions without their own (the Grix) can't build them.
     public BuildingPrefabEntry[] BuildingPrefabs() => new[]
     {
-            new BuildingPrefabEntry(BuildingId.WorkerFactory, CombatFaction.None, workerFactoryPrefab, "Assets/Prefabs/Worker Factory.prefab"),
+            new BuildingPrefabEntry(BuildingId.WorkerFactory, CombatFaction.None, workerFactoryPrefab, "Assets/Prefabs/Placeholders/Worker Factory.prefab"),
             new BuildingPrefabEntry(BuildingId.WorkerFactory, CombatFaction.Grix, grixWorkerFactory, "Assets/Prefabs/Grix/Tvornica - Worker Factory.prefab"),
             new BuildingPrefabEntry(BuildingId.WorkerFactory, CombatFaction.Fernmark, fernmarkWorkerFactory, "Assets/Prefabs/Fernmark/Roboterstube - Worker Factory.prefab"),
             new BuildingPrefabEntry(BuildingId.WorkerFactory, CombatFaction.PostibuleSanctuary, postibuleWorkerFactory, "Assets/Prefabs/Postibule Sanctuary/Robotkammare - Worker Factory.prefab"),
-            new BuildingPrefabEntry(BuildingId.Storage, CombatFaction.None, storagePrefab, "Assets/Prefabs/Storage Depot.prefab"),
+            new BuildingPrefabEntry(BuildingId.Storage, CombatFaction.None, storagePrefab, "Assets/Prefabs/Placeholders/Storage Depot.prefab"),
             new BuildingPrefabEntry(BuildingId.Storage, CombatFaction.Grix, grixStorage, "Assets/Prefabs/Grix/Skladiste - Storage Depot.prefab"),
             new BuildingPrefabEntry(BuildingId.Refinery, CombatFaction.None, refineryPrefab, "Assets/Prefabs/Grix/Rafinerija - Refinery.prefab"),
             new BuildingPrefabEntry(BuildingId.Refinery, CombatFaction.Grix, grixRefinery, "Assets/Prefabs/Grix/Rafinerija - Refinery.prefab"),

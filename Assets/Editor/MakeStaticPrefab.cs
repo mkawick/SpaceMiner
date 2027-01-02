@@ -17,7 +17,7 @@ public static class MakeStaticPrefab
     {
         var source = (GameObject)Selection.activeObject;
         string sourcePath = AssetDatabase.GetAssetPath(source);
-        string folder = "Assets/Prefabs";
+        string folder = "Assets/Prefabs/Placeholders";
         string path = AssetDatabase.GenerateUniqueAssetPath(Path.Combine(folder, source.name + " (Static).prefab").Replace('\\', '/'));
 
         GameObject copy = Object.Instantiate(source);

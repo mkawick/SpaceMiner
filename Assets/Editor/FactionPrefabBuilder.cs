@@ -10,7 +10,7 @@ using UnityEngine;
 // if a model ever faces the wrong way, rotate the child.
 //
 // Materials: matched by name, first in the model's own Materials folder (Grix_*, Post_*), then in the shared
-// Assets/Models/Materials (TeamColour, used by every faction so one player colour tints them all).
+// Assets/Materials (TeamColour, used by every faction so one player colour tints them all).
 //
 // Existing prefabs are kept (your edits survive), except an older prefab at the same path that was not made
 // from the matching model (e.g. the first placeholder factories): that one is rebuilt in place, keeping its
@@ -18,7 +18,7 @@ using UnityEngine;
 // Ships also get the gameplay components from Assets/Prefabs/Ships/PlayerStartShip.prefab, same settings.
 public static class FactionPrefabBuilder
 {
-    private const string SharedMaterials = "Assets/Models/Materials";
+    private const string SharedMaterials = "Assets/Materials";
     public const string TeamColourPath = SharedMaterials + "/TeamColour.mat";
     private const string OldTeamColourPath = "Assets/Models/Grix/Materials/TeamColour.mat";
     private const string ShipTemplate = "Assets/Prefabs/Ships/PlayerStartShip.prefab";
@@ -169,7 +169,7 @@ public static class FactionPrefabBuilder
             }
 
             // Like the Materials tab's Search and Remap, by material name: the model's own Materials folder
-            // first, then parent folders' Materials (Assets/Models/Materials holds the shared TeamColour).
+            // first, then parent folders' Materials (Assets/Materials holds the shared TeamColour).
             importer.bakeAxisConversion = false; // the export already puts the models in Unity's axes
             importer.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             importer.materialLocation = ModelImporterMaterialLocation.InPrefab;
@@ -233,14 +233,14 @@ public static class FactionPrefabBuilder
                   " (materials remapped on all). Folder: " + prefabFolder);
     }
 
-    // One TeamColour material for every faction, in Assets/Models/Materials. The first run moves the Grix one
+    // One TeamColour material for every faction, in Assets/Materials. The first run moves the Grix one
     // there (same asset ID, so existing models and prefabs keep pointing at it).
     private static void EnsureSharedTeamColour()
     {
         if (AssetDatabase.LoadAssetAtPath<Material>(TeamColourPath) != null)
             return;
         if (!AssetDatabase.IsValidFolder(SharedMaterials))
-            AssetDatabase.CreateFolder("Assets/Models", "Materials");
+            AssetDatabase.CreateFolder("Assets", "Materials");
         if (AssetDatabase.LoadAssetAtPath<Material>(OldTeamColourPath) != null)
         {
             string error = AssetDatabase.MoveAsset(OldTeamColourPath, TeamColourPath);

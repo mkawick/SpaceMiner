@@ -25,7 +25,7 @@ public class GameSession : MonoBehaviour
     public float joinTimeout = 10f;
     [Tooltip("The player's colour (later chosen on the join screen). Tints the TeamColour parts of units and buildings, and the home hex on the grid")]
     public Color playerColour = Color.white;
-    [Tooltip("Empty = Assets/Models/Materials/TeamColour.mat (shared by every faction). Tinted for the session, restored when play stops. Single-player shortcut: every TeamColour part gets this colour")]
+    [Tooltip("Empty = Assets/Materials/TeamColour.mat (shared by every faction). Tinted for the session, restored when play stops. Single-player shortcut: every TeamColour part gets this colour")]
     public Material teamColourMaterial;
 
     public static Color PlayerColour => Instance != null ? Instance.playerColour : Color.white;
@@ -67,7 +67,7 @@ public class GameSession : MonoBehaviour
     {
 #if UNITY_EDITOR
         if (teamColourMaterial == null)
-            teamColourMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/Models/Materials/TeamColour.mat");
+            teamColourMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/TeamColour.mat");
         if (teamColourMaterial == null) // before the faction prefab tool has moved it to the shared folder
             teamColourMaterial = UnityEditor.AssetDatabase.LoadAssetAtPath<Material>("Assets/Models/Grix/Materials/TeamColour.mat");
 #endif
