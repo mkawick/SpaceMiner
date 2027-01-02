@@ -335,7 +335,7 @@ class BuildCatalog_Baker : Baker<GameSetup_Authoring>
         AddUnit(units, UnitId.Gatherer, CombatFaction.Fernmark, a.fernmarkGatherer, "Assets/Prefabs/Fernmark/Sammler - Gatherer.prefab");
         AddUnit(units, UnitId.Gatherer, CombatFaction.PostibuleSanctuary, a.postibuleGatherer, "Assets/Prefabs/Postibule Sanctuary/Barare - Gatherer.prefab");
 
-        GameObject bot = Resolve(a.workerBotPrefab, "Assets/Prefabs/Worker Bot.prefab");
+        GameObject bot = Resolve(a.workerBotPrefab, "Assets/Prefabs/Placeholders/Worker Bot.prefab");
         GameObject gatherer = Resolve(a.gathererPrefab, "Assets/Prefabs/Grix/Prijevoznik - Transport.prefab");
         AddComponent(entity, new WorkerBotPrefab
         {
