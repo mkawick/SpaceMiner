@@ -6,7 +6,9 @@ using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Hold B: a ring of buildings appears around the cursor. Release over one to pick it, then a
+// B opens a ring of buildings around the cursor. Pick one by clicking it, or by holding B and
+// releasing it with the cursor on a slot (releasing anywhere else leaves the ring open; B again,
+// Esc or right-click closes it). Only the slot actually under the cursor counts. Then a
 // ghost follows the mouse: green where it can go, red where it can't. Left-click to place
 // (hold Shift to place several), right-click or Esc to cancel. Attaches itself when play starts.
 [DefaultExecutionOrder(-10)]
@@ -144,20 +146,25 @@ public class RadialBuildMenu : MonoBehaviour
                     mode = Mode.None;
                     GameInput.ClickConsumedFrame = Time.frameCount;
                 }
+                else if (mouse.leftButton.wasPressedThisFrame)
+                {
+                    // Click a slot to pick it; click anywhere else to close the ring.
+                    GameInput.ClickConsumedFrame = Time.frameCount;
+                    if (hovered >= 0 && slots[hovered].enabled)
+                        PickHovered("click");
+                    else if (hovered < 0)
+                        mode = Mode.None;
+                }
                 else if (keyboard.bKey.wasReleasedThisFrame)
                 {
+                    // Hold-and-release: only picks if the cursor is on a slot. Otherwise the ring stays
+                    // open so it can be clicked (a quick tap of B just opens it).
                     if (hovered >= 0 && slots[hovered].enabled)
-                    {
-                        placingId = slots[hovered].id;
-                        mode = Mode.Placing;
-#if UNITY_EDITOR
-                        Debug.Log($"[Build menu] picked slot {hovered}: {slots[hovered].id} ({slots[hovered].title})");
-#endif
-                    }
-                    else
-                    {
-                        mode = Mode.None;
-                    }
+                        PickHovered("B release");
+                }
+                else if (keyboard.bKey.wasPressedThisFrame)
+                {
+                    mode = Mode.None; // B again closes the ring
                 }
                 break;
 
@@ -185,23 +192,25 @@ public class RadialBuildMenu : MonoBehaviour
         GameInput.BuildMenuBusy = mode != Mode.None;
     }
 
+    // The slot whose circle the cursor is on, or -1. (It used to be the nearest slot from anywhere
+    // outside the dead zone, so flicking the mouse while releasing B could pick a different one.)
     private int SlotUnderPointer()
     {
-        Vector2 d = GameInput.MouseGui() - menuCentre;
-        if (d.magnitude < deadZone)
-            return -1;
-        int best = -1;
-        float bestDistance = float.MaxValue;
+        Vector2 mouse = GameInput.MouseGui();
+        float reach = slotRadius + 6f;
         for (int i = 0; i < slots.Length; i++)
-        {
-            float distance = Vector2.Distance(GameInput.MouseGui(), SlotCentre(i));
-            if (distance < bestDistance)
-            {
-                bestDistance = distance;
-                best = i;
-            }
-        }
-        return best;
+            if (Vector2.Distance(mouse, SlotCentre(i)) <= reach)
+                return i;
+        return -1;
+    }
+
+    private void PickHovered(string how)
+    {
+        placingId = slots[hovered].id;
+        mode = Mode.Placing;
+#if UNITY_EDITOR
+        Debug.Log($"[Build menu] picked slot {hovered} by {how}: {slots[hovered].id} ({slots[hovered].title})");
+#endif
     }
 
     private Vector2 SlotCentre(int i)
